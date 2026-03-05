@@ -34,14 +34,6 @@ export default function Footer() {
           <p className="text-xs text-white/40">
             &copy; {year} Nottulner. Alle Rechte vorbehalten.
           </p>
-          <a
-            href="https://steadyhq.com/nottulner"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-white/40 hover:text-white/70 no-underline transition-colors"
-          >
-            Unterstützen via Steady
-          </a>
         </div>
       </div>
     </footer>

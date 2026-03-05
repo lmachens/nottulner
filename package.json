@@ -6,7 +6,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vite dev --port 48301",
+    "dev": "vite dev --port 45678",
     "build": "vite build",
     "preview": "vite preview",
     "serve": "bun run server.ts",

@@ -74,24 +74,6 @@ function UeberUnsPage() {
           .
         </p>
 
-        <h2 className="font-serif text-xl font-bold text-[var(--nottulner-ink)] mt-8 mb-3">
-          Unterstützen
-        </h2>
-
-        <p>
-          Nottulner ist werbefrei und kostenlos. Wenn du das Projekt unterstützen möchtest,
-          kannst du das über{' '}
-          <a
-            href="https://steadyhq.com/nottulner"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[var(--nottulner-green)] hover:underline"
-          >
-            Steady
-          </a>
-          {' '}ab 3 € im Monat tun. Das hilft uns, die Serverkosten zu decken und unabhängig
-          zu bleiben.
-        </p>
       </div>
     </article>
   )
