@@ -3,7 +3,7 @@
  * Bei Änderung: source_data-Eintrag anlegen + optional KI-Draft generieren.
  *
  * Nutzung: bun run cron/check-websites.ts
- * Cron:    0 */2 * * *  (alle 2 Stunden)
+ * Cron:    alle 2 Stunden
  */
 
 import { db, logCron, slugify } from './lib'

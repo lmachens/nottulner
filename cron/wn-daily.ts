@@ -109,7 +109,28 @@ async function main() {
 
   console.log(`[wn-daily] ${relevant.length} von ${articleData.length} Artikeln sind Nottuln-relevant`)
 
-  // 6. Claude-Draft generieren
+  // 6. Bestehende Artikel zu verwandten Themen suchen
+  const topKeywords = (relevant.length > 0 ? relevant : articleData.slice(0, 15))
+    .flatMap((a) => a.title.split(/\s+/).filter((w) => w.length > 4))
+    .slice(0, 10)
+
+  const relatedArticles = db
+    .query<{ slug: string; title: string; published_at: string | null }, [string]>(
+      `SELECT slug, title, published_at FROM articles
+       WHERE status = 'published' AND category = 'wn'
+       ORDER BY published_at DESC LIMIT 10`,
+    )
+    .all('%')
+
+  let contextHint = ''
+  if (relatedArticles.length > 0) {
+    contextHint = `\n\nBisherige WN-Tagesüberblicke auf nottulner.de:
+${relatedArticles.map((a) => `- /artikel/${a.slug} (${a.published_at?.split('T')[0] ?? 'Entwurf'}): ${a.title}`).join('\n')}
+
+Wenn ein Thema bereits in einem früheren Überblick behandelt wurde, verweise darauf mit Link (z.B. "Wie bereits [berichtet](/artikel/slug), ...").`
+  }
+
+  // 7. Claude-Draft generieren
   const Anthropic = (await import('@anthropic-ai/sdk')).default
   const client = new Anthropic()
 
@@ -125,6 +146,7 @@ async function main() {
 Hier sind die Artikel aus der heutigen WN-Ausgabe Baumberge vom ${issue.date}:
 
 ${articleList}
+${contextHint}
 
 Schreibe einen "WN Tagesüberblick" für nottulner.de. Regeln:
 - Fasse die wichtigsten Themen IN EIGENEN WORTEN zusammen (keine WN-Texte kopieren!)
