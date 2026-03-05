@@ -90,23 +90,14 @@ const aiEditFn = createServerFn({ method: 'POST' }).handler(
   }) => {
     const Anthropic = (await import('@anthropic-ai/sdk')).default
     const client = new Anthropic()
+    const { editPrompt } = await import('../../../lib/prompts')
     const message = await client.messages.create({
       model: 'claude-sonnet-4-20250514',
       max_tokens: 4096,
       messages: [
         {
           role: 'user',
-          content: `Du bist Redakteur eines lokalen Nachrichtenportals (Nottulner - Lokalnachrichten für Nottuln, NRW).
-
-Hier ist der aktuelle Artikel-Entwurf im Markdown-Format:
-
----
-${data.content}
----
-
-Anweisung des Redakteurs: ${data.prompt}
-
-Gib NUR den überarbeiteten Artikel-Text zurück (Markdown). Keine Erklärungen, keine Kommentare, kein "Hier ist der überarbeitete Text". Nur den reinen Artikeltext.`,
+          content: editPrompt(data.content, data.prompt),
         },
       ],
     })

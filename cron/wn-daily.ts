@@ -21,6 +21,7 @@
 
 import { db, logCron, slugify } from './lib'
 import { getNewestIssue, getTeasers, getFullArticles } from '../src/sources/wn-epaper'
+import { wnDailyPrompt } from '../src/lib/prompts'
 
 const WN_TOKEN = process.env.WN_TOKEN
 const WN_SSO = process.env.WN_SSO
@@ -141,24 +142,7 @@ Wenn ein Thema bereits in einem früheren Überblick behandelt wurde, verweise d
     )
     .join('\n\n')
 
-  const prompt = `Du bist Redakteur des Nottulner (nottulner.de), eines Lokalportals für Nottuln und Umgebung (NRW).
-
-Hier sind die Artikel aus der heutigen WN-Ausgabe Baumberge vom ${issue.date}:
-
-${articleList}
-${contextHint}
-
-Schreibe einen "WN Tagesüberblick" für nottulner.de. Regeln:
-- Fasse die wichtigsten Themen IN EIGENEN WORTEN zusammen (keine WN-Texte kopieren!)
-- Fokus auf Nottuln, Appelhülsen, Darup, Schapdetten und direkte Umgebung
-- Wenn keine Nottuln-Themen dabei sind, fasse die wichtigsten regionalen Themen zusammen
-- 200-400 Wörter
-- Sachlich, kein KI-Sprech (keine Em-Dashes, kein "Darüber hinaus")
-- Markdown-Format
-- Keine Überschrift (die kommt vom System)
-- Am Ende: "Quelle: Westfälische Nachrichten, Ausgabe Baumberge, ${issue.date}"
-
-Gib NUR den Artikeltext zurück, keine Erklärungen.`
+  const prompt = wnDailyPrompt(issue.date, articleList, contextHint)
 
   const message = await client.messages.create({
     model: 'claude-sonnet-4-20250514',

@@ -10,6 +10,7 @@
 
 import { db, logCron, slugify } from './lib'
 import { scrapeAllParties, fetchArticleText } from '../src/sources/parties'
+import { partyNewsPrompt } from '../src/lib/prompts'
 
 async function main() {
   console.log(`[check-parties] Start ${new Date().toISOString()}`)
@@ -103,27 +104,14 @@ async function generateDraft(
     ? fullText.substring(0, 5000)
     : article.excerpt
 
-  const prompt = `Du bist Redakteur des Nottulner (nottulner.de), eines Lokalportals für Nottuln.
-
-Die Partei "${article.party}" hat einen neuen Beitrag veröffentlicht:
-
-Titel: ${article.title}
-Datum: ${article.date ?? 'unbekannt'}
-URL: ${article.url}
-
-Inhalt:
-${contentForPrompt}
-${contextHint}
-
-Schreibe eine neutrale Zusammenfassung (150-250 Wörter) für nottulner.de:
-- Sachlich und neutral, keine Partei-PR übernehmen
-- In eigenen Worten, kein Copy-Paste
-- Kontext einordnen wo möglich
-- Kein KI-Sprech
-- Markdown-Format, keine Überschrift
-- Am Ende: Quelle mit Link zur Original-Seite
-
-Gib NUR den Artikeltext zurück.`
+  const prompt = partyNewsPrompt(
+    article.party,
+    article.title,
+    article.date,
+    article.url,
+    contentForPrompt,
+    contextHint,
+  )
 
   const message = await client.messages.create({
     model: 'claude-sonnet-4-20250514',

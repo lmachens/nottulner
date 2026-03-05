@@ -10,6 +10,7 @@
 
 import { db, logCron, slugify } from './lib'
 import { getUpcomingMeetings, getMeetingAgenda } from '../src/sources/sessionnet'
+import { sessionNetPrompt } from '../src/lib/prompts'
 
 async function main() {
   console.log(`[sessionnet] Start ${new Date().toISOString()}`)
@@ -85,21 +86,14 @@ async function main() {
       contextHint += '\n\nWenn ein Thema bereits behandelt wurde, verweise darauf mit Link.'
     }
 
-    const prompt = `Du bist Redakteur des Nottulner (nottulner.de), eines Lokalportals für Nottuln.
-
-Am ${meeting.date}${meeting.time ? ` um ${meeting.time} Uhr` : ''} tagt "${meeting.committee}"${meeting.location ? ` im ${meeting.location}` : ''}.
-
-Tagesordnung:
-${agendaText}
-${contextHint}
-
-Schreibe eine kurze Vorschau (150-250 Wörter) auf die Sitzung:
-- Was wird besprochen?
-- Welche Punkte sind für Bürger besonders relevant?
-- Sachlich, kein KI-Sprech
-- Markdown-Format, keine Überschrift
-
-Gib NUR den Artikeltext zurück.`
+    const prompt = sessionNetPrompt(
+      meeting.committee,
+      meeting.date,
+      meeting.time,
+      meeting.location,
+      agendaText,
+      contextHint,
+    )
 
     const message = await client.messages.create({
       model: 'claude-sonnet-4-20250514',
