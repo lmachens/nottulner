@@ -23,6 +23,7 @@ import { db, logCron, slugify } from './lib'
 import { getNewestIssue, getTeasers, getFullArticles } from '../src/sources/wn-epaper'
 import { wnDailyPrompt } from '../src/lib/prompts'
 import { findRelevantFactsFromDB, formatFactsForPrompt } from '../src/lib/facts.server'
+import { detectClaimsInText, checkForContradictions } from '../src/lib/claim-detector.server'
 
 const hasAuth = Boolean(process.env.WN_EMAIL && process.env.WN_PASSWORD)
 
@@ -201,7 +202,7 @@ WICHTIG für die Artikel-Erstellung:
     ? `Faktenbasiert: ${facts.length} verifizierte Fakten verwendet`
     : null
 
-  db.run(
+  const result = db.run(
     `INSERT INTO articles (slug, title, content, summary, category, status, sources, ai_model, ai_prompt, fact_check)
      VALUES (?, ?, ?, ?, 'wn', 'review', ?, ?, ?, ?)`,
     [
@@ -216,6 +217,37 @@ WICHTIG für die Artikel-Erstellung:
     ],
   )
 
+  const articleId = result.lastInsertRowid as number
+
+  // 8. Automatische Claim-Detection für relevante Artikel
+  console.log('[wn-daily] Starte automatische Claim-Erkennung...')
+  let totalClaims = 0
+
+  for (const article of relevant) {
+    const fullText = `${article.supertitle || ''} ${article.title}\n\n${article.text}`
+
+    try {
+      const claimIds = await detectClaimsInText(fullText, articleId, 'wn_article')
+      totalClaims += claimIds.length
+
+      // Prüfe Widersprüche für erkannte Claims
+      for (const claimId of claimIds) {
+        const claim = db.query<{ text: string }>('SELECT text FROM claims WHERE id = ?').get(claimId)
+        if (claim) {
+          await checkForContradictions(claimId, claim.text)
+        }
+      }
+
+      if (claimIds.length > 0) {
+        console.log(`  - "${article.title}": ${claimIds.length} Claims erkannt`)
+      }
+    } catch (error) {
+      console.error(`  - Fehler bei "${article.title}":`, error)
+    }
+  }
+
+  console.log(`[wn-daily] Insgesamt ${totalClaims} Claims aus ${relevant.length} Artikeln erkannt`)
+
   // Mark source_data as processed
   db.run(
     `UPDATE source_data SET processed = 1 WHERE source = 'wn_teaser' AND external_id = ?`,
@@ -223,7 +255,7 @@ WICHTIG für die Artikel-Erstellung:
   )
 
   console.log(`[wn-daily] Draft erstellt: "${title}" (Status: review)`)
-  logCron('wn-daily', 'ok', `${relevant.length} Nottuln-Artikel, Draft erstellt: ${slug}`)
+  logCron('wn-daily', 'ok', `${relevant.length} Nottuln-Artikel, Draft erstellt: ${slug}, ${totalClaims} Claims erkannt`)
 }
 
 main().catch((err) => {
