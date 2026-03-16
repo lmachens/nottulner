@@ -1,0 +1,22 @@
+# nottuln.news Cron-Jobs
+# Installieren: crontab crontab.example
+# Pfad anpassen auf Server-Verzeichnis
+
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin:/home/nottuln-news/.bun/bin
+
+# WN Tagesüberblick: 4 Uhr + 13 Uhr
+0 4 * * *   cd /opt/nottuln-news && bun run cron/wn-daily.ts >> /var/log/nottuln-news/wn-daily.log 2>&1
+0 13 * * *  cd /opt/nottuln-news && bun run cron/wn-daily.ts >> /var/log/nottuln-news/wn-daily.log 2>&1
+
+# Partei-News: 4:10 + 13:10
+10 4 * * *  cd /opt/nottuln-news && bun run cron/check-parties.ts >> /var/log/nottuln-news/check-parties.log 2>&1
+10 13 * * * cd /opt/nottuln-news && bun run cron/check-parties.ts >> /var/log/nottuln-news/check-parties.log 2>&1
+
+# SessionNet: 4:20 + 13:20
+20 4 * * *  cd /opt/nottuln-news && bun run cron/sessionnet.ts >> /var/log/nottuln-news/sessionnet.log 2>&1
+20 13 * * * cd /opt/nottuln-news && bun run cron/sessionnet.ts >> /var/log/nottuln-news/sessionnet.log 2>&1
+
+# Website-Monitor: 4:30 + 13:30
+30 4 * * *  cd /opt/nottuln-news && bun run cron/check-websites.ts >> /var/log/nottuln-news/check-websites.log 2>&1
+30 13 * * * cd /opt/nottuln-news && bun run cron/check-websites.ts >> /var/log/nottuln-news/check-websites.log 2>&1

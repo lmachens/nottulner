@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 export const Route = createFileRoute('/datenschutz')({
   component: DatenschutzPage,
   head: () => ({
-    meta: [{ title: 'Datenschutz - Nottulner' }],
+    meta: [{ title: 'Datenschutz - nottuln.news' }],
   }),
 })
 
@@ -13,7 +13,7 @@ function DatenschutzPage() {
       <h1 className="headline-display text-3xl mb-6">Datenschutzerklärung</h1>
       <hr className="editorial-rule-heavy mb-6 w-16" />
 
-      <div className="max-w-2xl text-sm leading-relaxed text-[var(--nottulner-ink)] space-y-4">
+      <div className="max-w-2xl text-sm leading-relaxed text-[var(--nn-ink)] space-y-4">
         <h2 className="headline-article text-xl">1. Verantwortlicher</h2>
         <p>
           Leon Machens<br />

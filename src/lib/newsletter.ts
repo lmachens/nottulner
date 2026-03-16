@@ -11,4 +11,4 @@ export function getResend() {
   return resend
 }
 
-export const FROM_EMAIL = 'Nottulner <newsletter@nottulner.de>'
+export const FROM_EMAIL = 'nottuln.news <newsletter@nottuln.news>'

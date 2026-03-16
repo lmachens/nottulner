@@ -1,8 +1,8 @@
 import { getCookie, setCookie, deleteCookie } from '@tanstack/react-start/server'
 import { createServerFn } from '@tanstack/react-start'
 
-const SESSION_COOKIE = 'nottulner_session'
-const SESSION_SECRET = 'nottulner_admin_token_2026'
+const SESSION_COOKIE = 'nn_session'
+const SESSION_SECRET = 'nn_admin_token_2026'
 
 export const loginFn = createServerFn({ method: 'POST' }).handler(
   async ({ data: password }: { data: string }) => {

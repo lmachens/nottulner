@@ -9,7 +9,7 @@
  * - src/routes/admin/review/$id.tsx (KI-Editing im Admin)
  */
 
-export const REDAKTIONSREGELN = `## Redaktionsregeln Nottulner
+export const REDAKTIONSREGELN = `## Redaktionsregeln nottuln.news
 
 ### 1. NICHTS ERFINDEN - Oberste Priorität
 
@@ -67,15 +67,34 @@ Bei widersprüchlichen Informationen gilt:
 
 ### 7. Lokaler Kontext
 
-- Wenn ein Thema auf nottulner.de bereits behandelt wurde, darauf verweisen
+- Wenn ein Thema auf nottuln.news bereits behandelt wurde, darauf verweisen
 - Verwandte Artikel mit Markdown-Link referenzieren: [berichtet](/artikel/slug)
-- Chronologie bei laufenden Themen (z.B. Windkraft, Lerchenhorst) beachten`
+- Chronologie bei laufenden Themen (z.B. Windkraft, Lerchenhorst) beachten
+
+### 8. Umgang mit verifizierten Fakten
+
+Wenn verifizierte Fakten zum Thema bereitgestellt werden:
+
+- **Bei Leserbriefen und Meinungsartikeln:**
+  - Ergänze sachliche Informationen aus verifizierten Fakten, wenn sie einseitige Darstellungen ausgleichen
+  - Kennzeichne ergänzte Fakten klar: "Laut [Quelle] beträgt X allerdings Y"
+  - Bleibe neutral - Meinung darf stehen, aber Kontext muss vollständig sein
+
+- **Bei Nachrichtenartikeln:**
+  - Nutze verifizierte Fakten für zusätzlichen Hintergrund
+  - Verlinke auf Primärquellen wenn möglich
+  - Bei Zahlen: Immer die aktuellste verifizierte Quelle verwenden
+
+- **Wichtig:**
+  - Verifizierte Fakten sind geprüft und haben höhere Priorität als veraltete Presseartikel
+  - ABER: Nur nutzen wenn thematisch passend
+  - Nicht zwanghaft einfügen - nur wo es Mehrwert bringt`
 
 /**
  * System-Prompt für den WN-Tagesüberblick
  */
 export function wnDailyPrompt(date: string, articleList: string, relatedContext: string): string {
-  return `Du bist Redakteur des Nottulner (nottulner.de), eines Lokalportals für Nottuln und Umgebung (NRW).
+  return `Du bist Redakteur von nottuln.news, eines Lokalportals für Nottuln und Umgebung (NRW).
 
 ${REDAKTIONSREGELN}
 
@@ -86,7 +105,7 @@ Hier sind die Artikel aus der heutigen WN-Ausgabe Baumberge vom ${date}:
 ${articleList}
 ${relatedContext}
 
-Schreibe einen "WN Tagesüberblick" für nottulner.de:
+Schreibe einen "WN Tagesüberblick" für nottuln.news:
 - Fasse die wichtigsten Themen IN EIGENEN WORTEN zusammen (keine WN-Texte kopieren!)
 - Fokus auf Nottuln, Appelhülsen, Darup, Schapdetten und direkte Umgebung
 - Wenn keine Nottuln-Themen dabei sind, fasse die wichtigsten regionalen Themen zusammen
@@ -108,7 +127,7 @@ export function partyNewsPrompt(
   content: string,
   relatedContext: string,
 ): string {
-  return `Du bist Redakteur des Nottulner (nottulner.de), eines Lokalportals für Nottuln.
+  return `Du bist Redakteur von nottuln.news, eines Lokalportals für Nottuln.
 
 ${REDAKTIONSREGELN}
 
@@ -124,7 +143,7 @@ Inhalt:
 ${content}
 ${relatedContext}
 
-Schreibe eine neutrale Zusammenfassung (150-250 Wörter) für nottulner.de:
+Schreibe eine neutrale Zusammenfassung (150-250 Wörter) für nottuln.news:
 - Sachlich und neutral - keine Partei-PR übernehmen
 - Partei-Positionen klar als solche kennzeichnen ("Die ${party} fordert...", "Nach Ansicht der ${party}...")
 - Zahlen und Behauptungen NICHT als Fakt übernehmen, sondern als Partei-Position darstellen
@@ -147,7 +166,7 @@ export function sessionNetPrompt(
   agendaText: string,
   relatedContext: string,
 ): string {
-  return `Du bist Redakteur des Nottulner (nottulner.de), eines Lokalportals für Nottuln.
+  return `Du bist Redakteur von nottuln.news, eines Lokalportals für Nottuln.
 
 ${REDAKTIONSREGELN}
 
@@ -173,7 +192,7 @@ Gib NUR den Artikeltext zurück.`
  * System-Prompt für KI-Editing im Admin
  */
 export function editPrompt(content: string, instruction: string): string {
-  return `Du bist Redakteur des Nottulner (nottulner.de), eines Lokalportals für Nottuln.
+  return `Du bist Redakteur von nottuln.news, eines Lokalportals für Nottuln.
 
 ${REDAKTIONSREGELN}
 

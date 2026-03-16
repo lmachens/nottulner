@@ -22,10 +22,9 @@
 import { db, logCron, slugify } from './lib'
 import { getNewestIssue, getTeasers, getFullArticles } from '../src/sources/wn-epaper'
 import { wnDailyPrompt } from '../src/lib/prompts'
+import { findRelevantFactsFromDB, formatFactsForPrompt } from '../src/lib/facts.server'
 
-const WN_TOKEN = process.env.WN_TOKEN
-const WN_SSO = process.env.WN_SSO
-const hasAuth = Boolean(WN_TOKEN && WN_SSO)
+const hasAuth = Boolean(process.env.WN_EMAIL && process.env.WN_PASSWORD)
 
 async function main() {
   console.log(`[wn-daily] Start ${new Date().toISOString()}`)
@@ -60,7 +59,7 @@ async function main() {
 
   if (hasAuth) {
     // Volltext
-    const full = await getFullArticles(issue.catalog, WN_TOKEN!, WN_SSO!)
+    const full = await getFullArticles(issue.catalog)
     articleData = full.articles.map((a) => ({
       page: a.page,
       title: a.title,
@@ -125,7 +124,7 @@ async function main() {
 
   let contextHint = ''
   if (relatedArticles.length > 0) {
-    contextHint = `\n\nBisherige WN-Tagesüberblicke auf nottulner.de:
+    contextHint = `\n\nBisherige WN-Tagesüberblicke auf nottuln.news:
 ${relatedArticles.map((a) => `- /artikel/${a.slug} (${a.published_at?.split('T')[0] ?? 'Entwurf'}): ${a.title}`).join('\n')}
 
 Wenn ein Thema bereits in einem früheren Überblick behandelt wurde, verweise darauf mit Link (z.B. "Wie bereits [berichtet](/artikel/slug), ...").`
@@ -142,7 +141,35 @@ Wenn ein Thema bereits in einem früheren Überblick behandelt wurde, verweise d
     )
     .join('\n\n')
 
-  const prompt = wnDailyPrompt(issue.date, articleList, contextHint)
+  // Verifizierte Fakten aus Datenbank suchen
+  const allRelevantText = (relevant.length > 0 ? relevant : articleData.slice(0, 15))
+    .map((a) => `${a.title} ${a.text}`)
+    .join(' ')
+  const facts = findRelevantFactsFromDB(allRelevantText)
+
+  console.log(`[wn-daily] ${facts.length} relevante Fakten gefunden`)
+  if (facts.length > 0) {
+    facts.forEach((f) => {
+      console.log(`  - ${f.topic}: ${f.fact.substring(0, 80)}...`)
+    })
+  }
+
+  const factsBlock = formatFactsForPrompt(facts)
+
+  // Basis-Prompt mit Fakten erweitern
+  const basePrompt = wnDailyPrompt(issue.date, articleList, contextHint)
+
+  const prompt = facts.length > 0
+    ? `${basePrompt}
+
+${factsBlock}
+
+WICHTIG für die Artikel-Erstellung:
+- Wenn Artikel über Windkraft, GW Nottuln, Sportvereine oder lokale Politik berichten, nutze die verifizierten Fakten oben für zusätzlichen Kontext
+- Bei Leserbriefen oder Meinungsartikeln: Ergänze sachliche Informationen aus den verifizierten Fakten, um einseitige Darstellungen auszugleichen
+- Markiere ergänzte Fakten klar als zusätzliche Information (z.B. "Laut [Quelle] beträgt X allerdings Y")
+- Bleibe neutral und faktenbasiert`
+    : basePrompt
 
   const message = await client.messages.create({
     model: 'claude-sonnet-4-20250514',
@@ -163,23 +190,29 @@ Wenn ein Thema bereits in einem früheren Überblick behandelt wurde, verweise d
 
   const summary = `Was heute in der WN Baumberge steht: Die wichtigsten Themen vom ${new Date(issue.date).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}.`
 
+  const sourcesJson = JSON.stringify([{
+    url: `https://e-paper.wn.de/titles/${issue.catalog}`,
+    title: `WN Baumberge ${issue.date}`,
+    accessed_at: new Date().toISOString(),
+  }])
+
+  // Faktencheck-Notiz für Artikel
+  const factCheckText = facts.length > 0
+    ? `Faktenbasiert: ${facts.length} verifizierte Fakten verwendet`
+    : null
+
   db.run(
-    `INSERT INTO articles (slug, title, content, summary, category, status, sources, ai_model, ai_prompt)
-     VALUES (?, ?, ?, ?, 'wn', 'review', ?, ?, ?)`,
+    `INSERT INTO articles (slug, title, content, summary, category, status, sources, ai_model, ai_prompt, fact_check)
+     VALUES (?, ?, ?, ?, 'wn', 'review', ?, ?, ?, ?)`,
     [
       slug,
       title,
       draftContent,
       summary,
-      JSON.stringify([
-        {
-          url: `https://e-paper.wn.de/titles/${issue.catalog}`,
-          title: `WN Baumberge ${issue.date}`,
-          accessed_at: new Date().toISOString(),
-        },
-      ]),
+      sourcesJson,
       'claude-sonnet-4-20250514',
       prompt.substring(0, 500) + '...',
+      factCheckText,
     ],
   )
 

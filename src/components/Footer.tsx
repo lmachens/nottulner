@@ -4,13 +4,13 @@ export default function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="mt-20 border-t-2 border-[var(--nottulner-green)] bg-[var(--nottulner-green)] text-white/80">
+    <footer className="mt-20 border-t-2 border-[var(--nn-green)] bg-[var(--nn-green)] text-white/80">
       <div className="page-container py-10 sm:py-14">
         <div className="flex flex-col sm:flex-row items-start justify-between gap-8">
           <div>
-            <p className="font-serif text-xl font-bold text-white mb-1">Nottulner</p>
+            <p className="font-serif text-xl font-bold text-white mb-1">nottuln<span className="text-white/60">.</span>news</p>
             <p className="text-sm text-white/60 max-w-xs">
-              Lokalnachrichten für Nottuln und Umgebung. Faktenbasiert, unabhängig, aus der Region.
+              Lokalnachrichten für Nottuln und Umgebung. Faktengeprüft, unabhängig, frei zugänglich.
             </p>
           </div>
 
@@ -32,7 +32,7 @@ export default function Footer() {
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <p className="text-xs text-white/40">
-            &copy; {year} Nottulner. Alle Rechte vorbehalten.
+            &copy; {year} nottuln.news. Alle Rechte vorbehalten.
           </p>
         </div>
       </div>

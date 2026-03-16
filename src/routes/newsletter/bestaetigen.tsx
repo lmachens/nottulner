@@ -3,7 +3,7 @@ import { createServerFn } from '@tanstack/react-start'
 
 const confirmSubscription = createServerFn({ method: 'GET' }).handler(
   async ({ data: token }: { data: string }) => {
-    const { db } = await import('../../lib/db')
+    const { db } = await import('../../lib/db.server')
     const sub = db
       .query<{ id: number; confirmed: number }, [string]>(
         `SELECT id, confirmed FROM subscribers WHERE confirm_token = ?`,
@@ -39,21 +39,21 @@ function ConfirmPage() {
         {result.status === 'confirmed' ? (
           <>
             <h1 className="headline-display text-3xl mb-3">Willkommen!</h1>
-            <p className="text-[var(--nottulner-ink-soft)]">
-              Deine Anmeldung ist bestätigt. Du erhältst ab sofort den Nottulner Newsletter.
+            <p className="text-[var(--nn-ink-soft)]">
+              Deine Anmeldung ist bestätigt. Du erhältst ab sofort den nottuln.news Newsletter.
             </p>
           </>
         ) : result.status === 'already' ? (
           <>
             <h1 className="headline-display text-3xl mb-3">Bereits bestätigt</h1>
-            <p className="text-[var(--nottulner-ink-soft)]">
+            <p className="text-[var(--nn-ink-soft)]">
               Deine Anmeldung wurde bereits bestätigt.
             </p>
           </>
         ) : (
           <>
             <h1 className="headline-display text-3xl mb-3">Ungültiger Link</h1>
-            <p className="text-[var(--nottulner-ink-soft)]">
+            <p className="text-[var(--nn-ink-soft)]">
               Dieser Bestätigungslink ist ungültig oder abgelaufen.
             </p>
           </>

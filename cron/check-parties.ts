@@ -1,7 +1,7 @@
 /**
  * Partei-News Monitor - Cron-Job
  *
- * Scrapt aktuelle Beiträge von Nottulner Parteien (Grüne, SPD, UBG).
+ * Scrapt aktuelle Beiträge von Nottuln Parteien (Grüne, SPD, UBG).
  * Neue Beiträge werden in source_data gespeichert und als Draft aufbereitet.
  *
  * Nutzung: bun run cron/check-parties.ts
@@ -11,6 +11,7 @@
 import { db, logCron, slugify } from './lib'
 import { scrapeAllParties, fetchArticleText } from '../src/sources/parties'
 import { partyNewsPrompt } from '../src/lib/prompts'
+import { runFactCheck } from '../src/lib/verified-facts'
 
 async function main() {
   console.log(`[check-parties] Start ${new Date().toISOString()}`)
@@ -93,7 +94,7 @@ async function generateDraft(
 
   let contextHint = ''
   if (relatedArticles.length > 0) {
-    contextHint = `\n\nBisherige Nottulner-Artikel zu "${partyShort}":\n`
+    contextHint = `\n\nBisherige nottuln.news-Artikel zu "${partyShort}":\n`
     contextHint += relatedArticles
       .map((a) => `- /artikel/${a.slug} (${a.published_at?.split('T')[0] ?? 'Entwurf'}): ${a.title}`)
       .join('\n')
@@ -125,16 +126,30 @@ async function generateDraft(
   const title = `${article.party}: ${article.title}`
   const slug = slugify(`${article.party.toLowerCase().replace(/\s+/g, '-')}-${article.title}`.substring(0, 80))
 
+  const sourcesJson = JSON.stringify([{ url: article.url, title: article.title, accessed_at: new Date().toISOString() }])
+
+  // Automatischer Faktencheck mit Live-Recherche
+  let factCheckText: string | null = null
+  try {
+    console.log(`[check-parties] Starte Faktencheck mit Recherche...`)
+    const fc = await runFactCheck(title, draftContent, sourcesJson)
+    factCheckText = fc.result
+    console.log(`[check-parties] Faktencheck abgeschlossen (${fc.factsUsed} lokale Fakten + WebSearch)`)
+  } catch (e: any) {
+    console.log(`[check-parties] Faktencheck fehlgeschlagen: ${e.message}`)
+  }
+
   db.run(
-    `INSERT OR IGNORE INTO articles (slug, title, content, summary, category, status, sources, ai_model)
-     VALUES (?, ?, ?, ?, 'parteien', 'review', ?, ?)`,
+    `INSERT OR IGNORE INTO articles (slug, title, content, summary, category, status, sources, ai_model, fact_check)
+     VALUES (?, ?, ?, ?, 'parteien', 'review', ?, ?, ?)`,
     [
       slug,
       title,
       draftContent,
       `${article.party} veröffentlicht: "${article.title}"`,
-      JSON.stringify([{ url: article.url, title: article.title, accessed_at: new Date().toISOString() }]),
+      sourcesJson,
       'claude-sonnet-4-20250514',
+      factCheckText,
     ],
   )
 

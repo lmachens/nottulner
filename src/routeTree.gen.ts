@@ -23,6 +23,7 @@ import { Route as ArtikelSlugRouteImport } from './routes/artikel/$slug'
 import { Route as AdminQuellenRouteImport } from './routes/admin/quellen'
 import { Route as AdminNewsletterRouteImport } from './routes/admin/newsletter'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminFaktenRouteImport } from './routes/admin/fakten'
 import { Route as AdminReviewIdRouteImport } from './routes/admin/review/$id'
 
 const UeberUnsRoute = UeberUnsRouteImport.update({
@@ -95,6 +96,11 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminFaktenRoute = AdminFaktenRouteImport.update({
+  id: '/fakten',
+  path: '/fakten',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminReviewIdRoute = AdminReviewIdRouteImport.update({
   id: '/review/$id',
   path: '/review/$id',
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
   '/ueber-uns': typeof UeberUnsRoute
+  '/admin/fakten': typeof AdminFaktenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/quellen': typeof AdminQuellenRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
   '/ueber-uns': typeof UeberUnsRoute
+  '/admin/fakten': typeof AdminFaktenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/quellen': typeof AdminQuellenRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/datenschutz': typeof DatenschutzRoute
   '/impressum': typeof ImpressumRoute
   '/ueber-uns': typeof UeberUnsRoute
+  '/admin/fakten': typeof AdminFaktenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/quellen': typeof AdminQuellenRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/datenschutz'
     | '/impressum'
     | '/ueber-uns'
+    | '/admin/fakten'
     | '/admin/login'
     | '/admin/newsletter'
     | '/admin/quellen'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/datenschutz'
     | '/impressum'
     | '/ueber-uns'
+    | '/admin/fakten'
     | '/admin/login'
     | '/admin/newsletter'
     | '/admin/quellen'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/datenschutz'
     | '/impressum'
     | '/ueber-uns'
+    | '/admin/fakten'
     | '/admin/login'
     | '/admin/newsletter'
     | '/admin/quellen'
@@ -318,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/fakten': {
+      id: '/admin/fakten'
+      path: '/fakten'
+      fullPath: '/admin/fakten'
+      preLoaderRoute: typeof AdminFaktenRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/review/$id': {
       id: '/admin/review/$id'
       path: '/review/$id'
@@ -329,6 +348,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteRouteChildren {
+  AdminFaktenRoute: typeof AdminFaktenRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminNewsletterRoute: typeof AdminNewsletterRoute
   AdminQuellenRoute: typeof AdminQuellenRoute
@@ -337,6 +357,7 @@ interface AdminRouteRouteChildren {
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminFaktenRoute: AdminFaktenRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminNewsletterRoute: AdminNewsletterRoute,
   AdminQuellenRoute: AdminQuellenRoute,

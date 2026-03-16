@@ -3,7 +3,7 @@ import { createServerFn } from '@tanstack/react-start'
 
 const unsubscribeFn = createServerFn({ method: 'GET' }).handler(
   async ({ data: token }: { data: string }) => {
-    const { db } = await import('../../lib/db')
+    const { db } = await import('../../lib/db.server')
     const sub = db
       .query<{ id: number }, [string]>(
         `SELECT id FROM subscribers WHERE unsubscribe_token = ? AND unsubscribed_at IS NULL`,
@@ -38,14 +38,14 @@ function UnsubscribePage() {
         {result.status === 'unsubscribed' ? (
           <>
             <h1 className="headline-display text-3xl mb-3">Abgemeldet</h1>
-            <p className="text-[var(--nottulner-ink-soft)]">
+            <p className="text-[var(--nn-ink-soft)]">
               Du wirst keine weiteren Newsletter von uns erhalten.
             </p>
           </>
         ) : (
           <>
             <h1 className="headline-display text-3xl mb-3">Ungültiger Link</h1>
-            <p className="text-[var(--nottulner-ink-soft)]">
+            <p className="text-[var(--nn-ink-soft)]">
               Dieser Abmeldelink ist ungültig oder wurde bereits verwendet.
             </p>
           </>

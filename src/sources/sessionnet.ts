@@ -13,7 +13,7 @@
 const BASE_URL = 'https://www.nottuln.de/sessionnet/sessionnetbi'
 
 const HEADERS = {
-  'User-Agent': 'Nottulner/1.0 (Lokalnachrichten)',
+  'User-Agent': 'nottuln.news/1.0',
   Accept: 'text/html,application/xhtml+xml',
 }
 

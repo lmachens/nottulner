@@ -23,7 +23,7 @@ interface ArticleRow {
 const getArticlesByCategory = createServerFn({ method: 'GET' }).handler(
   async ({ data: category }: { data: string }) => {
     if (!VALID_CATEGORIES.includes(category)) throw new Error('Ungültige Rubrik')
-    const { db } = await import('../../lib/db')
+    const { db } = await import('../../lib/db.server')
     return db
       .query<ArticleRow, [string]>(
         `SELECT id, slug, title, summary, category, published_at
@@ -39,7 +39,7 @@ export const Route = createFileRoute('/rubrik/$category')({
   component: CategoryPage,
   head: ({ params }) => ({
     meta: [
-      { title: `${CATEGORY_LABELS[params.category] ?? params.category} - Nottulner` },
+      { title: `${CATEGORY_LABELS[params.category] ?? params.category} - nottuln.news` },
     ],
   }),
 })
@@ -74,8 +74,8 @@ function CategoryPage() {
             params={{ category: cat }}
             className={`text-xs font-semibold px-3 py-1.5 rounded-sm no-underline transition-colors ${
               cat === category
-                ? 'bg-[var(--nottulner-green)] text-white'
-                : 'bg-white border border-[var(--nottulner-rule-light)] text-[var(--nottulner-ink-soft)] hover:border-[var(--nottulner-green)]'
+                ? 'bg-[var(--nn-green)] text-white'
+                : 'bg-white border border-[var(--nn-rule-light)] text-[var(--nn-ink-soft)] hover:border-[var(--nn-green)]'
             }`}
           >
             {CATEGORY_LABELS[cat]}
@@ -84,7 +84,7 @@ function CategoryPage() {
       </div>
 
       {articles.length === 0 ? (
-        <p className="text-[var(--nottulner-ink-muted)]">Noch keine Artikel in dieser Rubrik.</p>
+        <p className="text-[var(--nn-ink-muted)]">Noch keine Artikel in dieser Rubrik.</p>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2">
           {articles.map((article, i) => (
@@ -95,17 +95,17 @@ function CategoryPage() {
               className="article-link block stagger-in"
               style={{ animationDelay: `${i * 60}ms` }}
             >
-              <article className="article-card bg-white rounded-sm border border-[var(--nottulner-rule-light)] p-5 h-full flex flex-col">
-                <span className="text-xs text-[var(--nottulner-ink-muted)] mb-2">
+              <article className="article-card bg-white rounded-sm border border-[var(--nn-rule-light)] p-5 h-full flex flex-col">
+                <span className="text-xs text-[var(--nn-ink-muted)] mb-2">
                   {formatDate(article.published_at)}
                 </span>
                 <h2 className="headline-article text-lg mb-2">{article.title}</h2>
                 {article.summary && (
-                  <p className="text-sm text-[var(--nottulner-ink-soft)] leading-relaxed flex-1">
+                  <p className="text-sm text-[var(--nn-ink-soft)] leading-relaxed flex-1">
                     {article.summary}
                   </p>
                 )}
-                <span className="inline-block mt-3 text-xs font-semibold text-[var(--nottulner-green)] tracking-wide">
+                <span className="inline-block mt-3 text-xs font-semibold text-[var(--nn-green)] tracking-wide">
                   Weiterlesen
                 </span>
               </article>

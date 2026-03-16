@@ -1,5 +1,5 @@
 /**
- * Partei-News Scraper für Nottulner Parteien
+ * Partei-News Scraper für Nottuln Parteien
  *
  * Scrapt Artikel/News von:
  * - Grüne Nottuln (TYPO3, expand-Links)
@@ -9,7 +9,7 @@
  */
 
 const HEADERS = {
-  'User-Agent': 'Nottulner/1.0 (Lokalnachrichten)',
+  'User-Agent': 'nottuln.news/1.0',
   Accept: 'text/html,application/xhtml+xml,application/json',
 }
 
@@ -140,6 +140,36 @@ export async function scrapeUBG(): Promise<PartyArticle[]> {
   return articles
 }
 
+// --- CDU Kreisverband Coesfeld ---
+
+export async function scrapeCDU(): Promise<PartyArticle[]> {
+  // CDU KV Coesfeld - WordPress site
+  try {
+    const data = await fetchJson<Array<{
+      date: string
+      link: string
+      title: { rendered: string }
+      excerpt: { rendered: string }
+    }>>('https://cdu-kv-coesfeld.de/wp-json/wp/v2/posts?per_page=10&_fields=date,link,title,excerpt')
+
+    return data
+      .filter((p) => {
+        // Nur Nottuln-relevante Beiträge
+        const text = `${p.title.rendered} ${p.excerpt.rendered}`.toLowerCase()
+        return text.includes('nottuln') || text.includes('appelhülsen') || text.includes('darup')
+      })
+      .map((p) => ({
+        party: 'CDU Kreisverband Coesfeld',
+        title: p.title.rendered.replace(/&#8211;/g, '-').replace(/&#8230;/g, '...').replace(/&amp;/g, '&'),
+        url: p.link,
+        excerpt: p.excerpt.rendered.replace(/<[^>]+>/g, '').trim().substring(0, 300),
+        date: p.date.split('T')[0],
+      }))
+  } catch {
+    return []
+  }
+}
+
 // --- Fetch full article text from any party page ---
 
 export async function fetchArticleText(url: string): Promise<string> {
@@ -169,6 +199,7 @@ export async function scrapeAllParties(): Promise<PartyArticle[]> {
     scrapeGruene(),
     scrapeSPD(),
     scrapeUBG(),
+    scrapeCDU(),
   ])
 
   const articles: PartyArticle[] = []

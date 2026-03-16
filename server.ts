@@ -1,5 +1,5 @@
 /**
- * Custom Bun Production Server für Nottulner.
+ * Custom Bun Production Server für nottuln.news.
  *
  * Nutzung:
  *   bun run build && bun run server.ts
@@ -54,7 +54,7 @@ async function main() {
     },
   })
 
-  console.log(`Nottulner läuft auf http://localhost:${PORT}`)
+  console.log(`nottuln.news läuft auf http://localhost:${PORT}`)
 }
 
 main()

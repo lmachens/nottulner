@@ -13,6 +13,7 @@ export const Route = createFileRoute('/admin')({
     }
   },
   component: AdminLayout,
+  notFoundComponent: AdminNotFound,
 })
 
 function AdminLayout() {
@@ -30,12 +31,12 @@ function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--nottulner-bg)]">
-      <header className="border-b-2 border-[var(--nottulner-green)] bg-[var(--nottulner-green)]">
+    <div className="min-h-screen bg-[var(--nn-bg)]">
+      <header className="border-b-2 border-[var(--nn-green)] bg-[var(--nn-green)]">
         <div className="page-container flex items-center justify-between py-3">
           <div className="flex items-center gap-6">
             <Link to="/admin" className="font-serif text-xl font-bold text-white no-underline">
-              Nottulner <span className="text-white/60 text-sm font-sans font-normal">Admin</span>
+              nottuln.news <span className="text-white/60 text-sm font-sans font-normal">Admin</span>
             </Link>
             <nav className="hidden sm:flex items-center gap-4 text-sm">
               <Link
@@ -60,6 +61,13 @@ function AdminLayout() {
               >
                 Quellen
               </Link>
+              <Link
+                to="/admin/fakten"
+                className="text-white/70 hover:text-white no-underline transition-colors"
+                activeProps={{ className: 'text-white no-underline' }}
+              >
+                Fakten
+              </Link>
             </nav>
           </div>
           <div className="flex items-center gap-3">
@@ -78,6 +86,23 @@ function AdminLayout() {
       <main className="page-container py-8 px-4 sm:px-0">
         <Outlet />
       </main>
+    </div>
+  )
+}
+
+function AdminNotFound() {
+  return (
+    <div className="flex items-center justify-center py-16">
+      <div className="text-center">
+        <h1 className="font-serif text-4xl font-bold text-[var(--nn-ink)] mb-2">404</h1>
+        <p className="text-[var(--nn-ink-muted)] mb-6">Seite nicht gefunden</p>
+        <Link
+          to="/admin"
+          className="inline-block px-4 py-2 bg-[var(--nn-green)] text-white rounded-sm hover:bg-[var(--nn-green-light)] transition-colors no-underline"
+        >
+          Zum Dashboard
+        </Link>
+      </div>
     </div>
   )
 }

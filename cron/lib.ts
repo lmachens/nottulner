@@ -1,8 +1,5 @@
-import { Database } from 'bun:sqlite'
-
-const db = new Database('nottulner.db')
-db.exec('PRAGMA journal_mode = WAL')
-db.exec('PRAGMA foreign_keys = ON')
+// Import the shared database instance from src/lib/db.server.ts
+import { db } from '../src/lib/db.server.js'
 
 export { db }
 

@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 export const Route = createFileRoute('/impressum')({
   component: ImpressumPage,
   head: () => ({
-    meta: [{ title: 'Impressum - Nottulner' }],
+    meta: [{ title: 'Impressum - nottuln.news' }],
   }),
 })
 
@@ -13,7 +13,7 @@ function ImpressumPage() {
       <h1 className="headline-display text-3xl mb-6">Impressum</h1>
       <hr className="editorial-rule-heavy mb-6 w-16" />
 
-      <div className="max-w-2xl text-sm leading-relaxed text-[var(--nottulner-ink)] space-y-4">
+      <div className="max-w-2xl text-sm leading-relaxed text-[var(--nn-ink)] space-y-4">
         <p className="font-semibold">
           Verantwortlich im Sinne des § 18 Abs. 2 MStV:
         </p>
@@ -36,7 +36,7 @@ function ImpressumPage() {
 
         <h2 className="headline-article text-xl pt-4">KI-Hinweis</h2>
         <p>
-          Einige Artikel auf nottulner.de werden mit Unterstützung von
+          Einige Artikel auf nottuln.news werden mit Unterstützung von
           Künstlicher Intelligenz (Claude, Anthropic) erstellt. Alle KI-generierten
           Inhalte werden vor Veröffentlichung redaktionell geprüft und
           gegebenenfalls überarbeitet. Die redaktionelle Verantwortung liegt

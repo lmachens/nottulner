@@ -10,6 +10,7 @@
 const CUSTOMER = 'wnbaumberge'
 const FOLDER_ID = '11829'
 const UDID = '1772312344530_13821800'
+const PREVALIDATED_TOKEN = '500563acbed2de384211a7965a36d71c'
 
 const HEADERS = {
   Accept: '*/*',
@@ -168,15 +169,38 @@ export async function searchArticles(query: string, limit = 20): Promise<WnSearc
 
 // --- Authenticated API (WN-Abo needed) ---
 
+/** SSO-Login via account.wn.de → returns sessionToken */
+async function ssoLogin(email: string, password: string): Promise<string> {
+  const res = await fetch('https://account.wn.de/api/login', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: 'https://account.wn.de',
+      Referer: 'https://account.wn.de/login/',
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36',
+    },
+    body: JSON.stringify({ email, password }),
+  })
+  if (!res.ok) {
+    const text = await res.text()
+    throw new Error(`SSO-Login HTTP ${res.status}: ${text}`)
+  }
+  const data = (await res.json()) as { sessionToken?: string; message?: string }
+  if (!data.sessionToken) {
+    throw new Error(`SSO-Login fehlgeschlagen: ${data.message || 'kein Token'}`)
+  }
+  return data.sessionToken
+}
+
 async function validateSession(
   catalogId: string,
-  token: string,
   ssoSessionId: string,
 ): Promise<string> {
   const data = await postJson<{ success: boolean; key?: string }>(
     `https://login-api.e-pages.dk/v1/e-paper.wn.de/private/validate/prefix/${CUSTOMER}/publication/${catalogId}/token?vl_platform=desktopwebapp`,
     {
-      token,
+      token: PREVALIDATED_TOKEN,
       udid: UDID,
       referrer_url: `https://e-paper.wn.de/titles/${CUSTOMER}/${FOLDER_ID}/publications/${catalogId}/pages/1`,
       vl_platform: 'desktopwebapp',
@@ -235,13 +259,20 @@ function parseXmlArticles(xml: string): WnFullArticle[] {
   return articles
 }
 
-/** Get full article texts for an issue (requires WN-Abo credentials) */
+/** Get full article texts for an issue (requires WN-Abo credentials).
+ *  Uses auto-login via SSO API (WN_EMAIL + WN_PASSWORD env vars). */
 export async function getFullArticles(
   catalogId: string,
-  token: string,
-  ssoSessionId: string,
+  email?: string,
+  password?: string,
 ): Promise<{ date: string; articles: WnFullArticle[] }> {
-  const sessionKey = await validateSession(catalogId, token, ssoSessionId)
+  const wnEmail = email || process.env.WN_EMAIL
+  const wnPassword = password || process.env.WN_PASSWORD
+  if (!wnEmail || !wnPassword) {
+    throw new Error('WN_EMAIL und WN_PASSWORD werden für Volltext benötigt')
+  }
+  const ssoToken = await ssoLogin(wnEmail, wnPassword)
+  const sessionKey = await validateSession(catalogId, ssoToken)
   const xml = await fetchText(
     `https://front.e-pages.dk/session-cc/${sessionKey}/${CUSTOMER}/${catalogId}/content/default5.php?vl_platform=desktopwebapp&supports=enrichment_vlinternal_url,external_audio`,
   )

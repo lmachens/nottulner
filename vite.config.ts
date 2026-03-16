@@ -18,6 +18,9 @@ const config = defineConfig({
   ssr: {
     external: ['bun:sqlite'],
   },
+  optimizeDeps: {
+    exclude: ['bun:sqlite'],
+  },
 })
 
 export default config

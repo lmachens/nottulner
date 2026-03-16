@@ -11,6 +11,6 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
-nottulner.db
-nottulner.db-shm
-nottulner.db-wal
+nottuln-news.db
+nottuln-news.db-shm
+nottuln-news.db-wal

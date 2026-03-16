@@ -20,7 +20,7 @@ interface CronLogEntry {
 }
 
 const getSourcesData = createServerFn({ method: 'GET' }).handler(async () => {
-  const { db } = await import('../../lib/db')
+  const { db } = await import('../../lib/db.server')
   const sources = db.query<Source, []>(`SELECT * FROM sources ORDER BY name`).all()
   const logs = db
     .query<CronLogEntry, []>(`SELECT * FROM cron_log ORDER BY ran_at DESC LIMIT 20`)
@@ -30,7 +30,7 @@ const getSourcesData = createServerFn({ method: 'GET' }).handler(async () => {
 
 const addSourceFn = createServerFn({ method: 'POST' }).handler(
   async ({ data }: { data: { name: string; type: string; url: string } }) => {
-    const { db } = await import('../../lib/db')
+    const { db } = await import('../../lib/db.server')
     db.run(
       `INSERT INTO sources (name, type, url, check_interval) VALUES (?, ?, ?, ?)`,
       [data.name, data.type, data.url, 120],
@@ -41,7 +41,7 @@ const addSourceFn = createServerFn({ method: 'POST' }).handler(
 
 const toggleSourceFn = createServerFn({ method: 'POST' }).handler(
   async ({ data }: { data: { id: number; active: boolean } }) => {
-    const { db } = await import('../../lib/db')
+    const { db } = await import('../../lib/db.server')
     db.run(`UPDATE sources SET active = ? WHERE id = ?`, [data.active ? 1 : 0, data.id])
     return { ok: true }
   },
@@ -49,7 +49,7 @@ const toggleSourceFn = createServerFn({ method: 'POST' }).handler(
 
 const deleteSourceFn = createServerFn({ method: 'POST' }).handler(
   async ({ data: id }: { data: number }) => {
-    const { db } = await import('../../lib/db')
+    const { db } = await import('../../lib/db.server')
     db.run(`DELETE FROM sources WHERE id = ?`, [id])
     return { ok: true }
   },
@@ -89,26 +89,26 @@ function QuellenPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-xl font-bold text-[var(--nottulner-ink)] mb-6">Quellen</h1>
+      <h1 className="font-serif text-xl font-bold text-[var(--nn-ink)] mb-6">Quellen</h1>
 
       {/* Add source */}
-      <form onSubmit={handleAdd} className="bg-white border border-[var(--nottulner-rule-light)] rounded-sm p-4 mb-6">
+      <form onSubmit={handleAdd} className="bg-white border border-[var(--nn-rule-light)] rounded-sm p-4 mb-6">
         <div className="grid sm:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-[var(--nottulner-ink-muted)] mb-1">Name</label>
+            <label className="block text-xs font-semibold text-[var(--nn-ink-muted)] mb-1">Name</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="z.B. CDU Nottuln"
-              className="w-full px-3 py-2 border border-[var(--nottulner-rule)] rounded-sm text-sm focus:outline-none focus:border-[var(--nottulner-green)]"
+              className="w-full px-3 py-2 border border-[var(--nn-rule)] rounded-sm text-sm focus:outline-none focus:border-[var(--nn-green)]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[var(--nottulner-ink-muted)] mb-1">Typ</label>
+            <label className="block text-xs font-semibold text-[var(--nn-ink-muted)] mb-1">Typ</label>
             <select
               value={type}
               onChange={(e) => setType(e.target.value)}
-              className="w-full px-3 py-2 border border-[var(--nottulner-rule)] rounded-sm text-sm bg-white focus:outline-none focus:border-[var(--nottulner-green)]"
+              className="w-full px-3 py-2 border border-[var(--nn-rule)] rounded-sm text-sm bg-white focus:outline-none focus:border-[var(--nn-green)]"
             >
               <option value="website">Website</option>
               <option value="rss">RSS</option>
@@ -116,18 +116,18 @@ function QuellenPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[var(--nottulner-ink-muted)] mb-1">URL</label>
+            <label className="block text-xs font-semibold text-[var(--nn-ink-muted)] mb-1">URL</label>
             <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://..."
-              className="w-full px-3 py-2 border border-[var(--nottulner-rule)] rounded-sm text-sm focus:outline-none focus:border-[var(--nottulner-green)]"
+              className="w-full px-3 py-2 border border-[var(--nn-rule)] rounded-sm text-sm focus:outline-none focus:border-[var(--nn-green)]"
             />
           </div>
           <div className="flex items-end">
             <button
               type="submit"
-              className="w-full px-4 py-2 bg-[var(--nottulner-green)] text-white text-sm font-semibold rounded-sm hover:bg-[var(--nottulner-green-light)] transition-colors cursor-pointer"
+              className="w-full px-4 py-2 bg-[var(--nn-green)] text-white text-sm font-semibold rounded-sm hover:bg-[var(--nn-green-light)] transition-colors cursor-pointer"
             >
               Hinzufügen
             </button>
@@ -137,22 +137,22 @@ function QuellenPage() {
 
       {/* Sources list */}
       {sources.length > 0 ? (
-        <div className="bg-white border border-[var(--nottulner-rule-light)] rounded-sm divide-y divide-[var(--nottulner-rule-light)] mb-10">
+        <div className="bg-white border border-[var(--nn-rule-light)] rounded-sm divide-y divide-[var(--nn-rule-light)] mb-10">
           {sources.map((s) => (
             <div key={s.id} className="flex items-center gap-4 px-4 py-3">
               <button
                 onClick={() => handleToggle(s.id, !s.active)}
-                className={`w-2 h-2 rounded-full shrink-0 cursor-pointer ${s.active ? 'bg-[var(--nottulner-green)]' : 'bg-[var(--nottulner-ink-muted)]'}`}
+                className={`w-2 h-2 rounded-full shrink-0 cursor-pointer ${s.active ? 'bg-[var(--nn-green)]' : 'bg-[var(--nn-ink-muted)]'}`}
                 title={s.active ? 'Aktiv' : 'Inaktiv'}
               />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-[var(--nottulner-ink)] truncate">{s.name}</p>
-                <p className="text-xs text-[var(--nottulner-ink-muted)] truncate">{s.url}</p>
+                <p className="text-sm font-medium text-[var(--nn-ink)] truncate">{s.name}</p>
+                <p className="text-xs text-[var(--nn-ink-muted)] truncate">{s.url}</p>
               </div>
-              <span className="text-xs text-[var(--nottulner-ink-muted)] shrink-0">{s.type}</span>
+              <span className="text-xs text-[var(--nn-ink-muted)] shrink-0">{s.type}</span>
               <button
                 onClick={() => handleDelete(s.id)}
-                className="text-xs text-[var(--nottulner-accent)] hover:underline cursor-pointer shrink-0"
+                className="text-xs text-[var(--nn-accent)] hover:underline cursor-pointer shrink-0"
               >
                 Löschen
               </button>
@@ -160,34 +160,34 @@ function QuellenPage() {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-[var(--nottulner-ink-muted)] mb-10">Noch keine Quellen konfiguriert.</p>
+        <p className="text-sm text-[var(--nn-ink-muted)] mb-10">Noch keine Quellen konfiguriert.</p>
       )}
 
       {/* Cron log */}
-      <h2 className="text-sm font-bold tracking-widest uppercase text-[var(--nottulner-ink-muted)] mb-3">
+      <h2 className="text-sm font-bold tracking-widest uppercase text-[var(--nn-ink-muted)] mb-3">
         Letzte Cron-Einträge
       </h2>
       {logs.length > 0 ? (
-        <div className="bg-white border border-[var(--nottulner-rule-light)] rounded-sm divide-y divide-[var(--nottulner-rule-light)]">
+        <div className="bg-white border border-[var(--nn-rule-light)] rounded-sm divide-y divide-[var(--nn-rule-light)]">
           {logs.map((log) => (
             <div key={log.id} className="flex items-start gap-3 px-4 py-2.5 text-xs">
-              <span className="text-[var(--nottulner-ink-muted)] shrink-0 font-mono">
+              <span className="text-[var(--nn-ink-muted)] shrink-0 font-mono">
                 {new Date(log.ran_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
               </span>
-              <span className="font-semibold text-[var(--nottulner-ink)] shrink-0">{log.job}</span>
+              <span className="font-semibold text-[var(--nn-ink)] shrink-0">{log.job}</span>
               <span
-                className={`shrink-0 ${log.status === 'error' ? 'text-[var(--nottulner-accent)]' : 'text-[var(--nottulner-green)]'}`}
+                className={`shrink-0 ${log.status === 'error' ? 'text-[var(--nn-accent)]' : 'text-[var(--nn-green)]'}`}
               >
                 {log.status}
               </span>
               {log.details && (
-                <span className="text-[var(--nottulner-ink-muted)] truncate">{log.details}</span>
+                <span className="text-[var(--nn-ink-muted)] truncate">{log.details}</span>
               )}
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-sm text-[var(--nottulner-ink-muted)]">Noch keine Cron-Jobs ausgeführt.</p>
+        <p className="text-sm text-[var(--nn-ink-muted)]">Noch keine Cron-Jobs ausgeführt.</p>
       )}
     </div>
   )

@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__chrome-devtools__take_screenshot",
+      "mcp__chrome-devtools__wait_for",
+      "Bash(bun -e \"const { db } = await import(''./src/lib/db.server.js''); db.run(''DELETE FROM articles WHERE slug = ?'', [''wn-ueberblick-2026-03-15'']); db.run(''DELETE FROM source_data WHERE external_id = ?'', [''5467'']); console.log(''Gelöscht: WN-Artikel vom 15.03. und source_data'')\")",
+      "Bash(bun -e \"const { getAvailableIssues } = await import(''./src/sources/wn-epaper.js''); const issues = await getAvailableIssues(10); console.log(JSON.stringify(issues, null, 2))\")",
+      "Bash(bun run scripts/fetch-friday-wn.ts)",
+      "Bash(bun run scripts/create-friday-wn-with-facts.ts)",
+      "Bash(bun -e \"const { db } = await import(''./src/lib/db.server.js''); const article = db.query(''SELECT content FROM articles WHERE slug = ?'').get(''wn-ueberblick-2026-03-14''); console.log(article.content)\")",
+      "Bash(bun run scripts/migrate-facts-to-db.ts)",
+      "Bash(bun -e \"const { db } = await import(''./src/lib/db.server.js''); db.run(''DELETE FROM articles WHERE slug = ?'', [''wn-ueberblick-2026-03-14'']); console.log(''Artikel gelöscht'')\")",
+      "Bash(bun -e \"const articles = [\\n  {title: ''Bürgerbeteiligung am Windpark: Hälfte ist schon gezeichnet'', text: ''Nottuln. Die Nottulner sollten sich beeilen, so die Gemeinde: Von dem Emissionsvolumen in Höhe von einer Million Euro für die Bürgerbeteiligung \"\"Windpark Roruper Berg\"\" ist bereits über die Hälfte gezeichnet.''},\\n  {title: ''Zustimmung überwiegt Bedenken'', text: ''Von Jürgen Steindle Appelhülsen. \"\"Ausverkauftes Haus\"\" im übervollen Saal in Schulze Freckings Hof, staunendes Raunen, Szenenapplaus und eine gespannte Erwartungshaltung wie bei einem großen Sportereignis''}\\n]; console.log(''Windkraft-relevante Artikel:''); articles.forEach(a => console.log(''- '' + a.title))\")",
+      "Bash(bun --bun vite dev)",
+      "mcp__chrome-devtools__list_pages",
+      "mcp__chrome-devtools__fill_form",
+      "Bash(git add -A)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

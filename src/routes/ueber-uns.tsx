@@ -7,13 +7,13 @@ export const Route = createFileRoute('/ueber-uns')({
 function UeberUnsPage() {
   return (
     <article className="max-w-2xl mx-auto">
-      <h1 className="font-serif text-3xl font-bold text-[var(--nottulner-ink)] mb-6">
-        Über den Nottulner
+      <h1 className="font-serif text-3xl font-bold text-[var(--nn-ink)] mb-6">
+        Über nottuln.news
       </h1>
 
-      <div className="prose prose-sm max-w-none text-[var(--nottulner-ink)] leading-relaxed space-y-4">
+      <div className="prose prose-sm max-w-none text-[var(--nn-ink)] leading-relaxed space-y-4">
         <p>
-          <strong>Nottulner</strong> ist ein unabhängiges, faktenbasiertes Lokalportal für Nottuln
+          <strong>nottuln.news</strong> ist ein unabhängiges, faktengeprüftes Lokalportal für Nottuln
           und Umgebung. Wir berichten über das, was vor Ort passiert: Ratsentscheidungen,
           Vereinsleben, Gastronomie, Bauprojekte, Veranstaltungen.
         </p>
@@ -24,41 +24,41 @@ function UeberUnsPage() {
           informierte Bürgerinnen und Bürger.
         </p>
 
-        <h2 className="font-serif text-xl font-bold text-[var(--nottulner-ink)] mt-8 mb-3">
+        <h2 className="font-serif text-xl font-bold text-[var(--nn-ink)] mt-8 mb-3">
           Wie wir arbeiten
         </h2>
 
         <p>
-          Nottulner nutzt KI-Unterstützung bei der Artikelerstellung. Das bedeutet: Öffentliche
+          nottuln.news nutzt KI-Unterstützung bei der Artikelerstellung. Das bedeutet: Öffentliche
           Quellen (Ratsprotokolle, Pressemitteilungen, Partei-Websites) werden automatisch erfasst
           und als Entwurf aufbereitet. <strong>Jeder Artikel wird vor Veröffentlichung von einem
           Menschen geprüft und freigegeben.</strong>
         </p>
 
         <p>
-          Wir kennzeichnen unsere Quellen transparent. Meinungsstücke sind klar als „Kommentar"
+          Wir kennzeichnen unsere Quellen transparent. Meinungsstücke sind klar als "Kommentar"
           markiert. Wir orientieren uns am Pressekodex des Deutschen Presserats.
         </p>
 
-        <h2 className="font-serif text-xl font-bold text-[var(--nottulner-ink)] mt-8 mb-3">
+        <h2 className="font-serif text-xl font-bold text-[var(--nn-ink)] mt-8 mb-3">
           Wer dahinter steht
         </h2>
 
         <p>
-          Nottulner wird betrieben von Leon Machens aus Nottuln. Das Projekt ist Mitglied im
+          nottuln.news wird betrieben von Leon Machens aus Nottuln. Das Projekt ist Mitglied im
           Netzwerk von{' '}
           <a
             href="https://correctiv.org/projekte/lokal/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[var(--nottulner-green)] hover:underline"
+            className="text-[var(--nn-green)] hover:underline"
           >
             CORRECTIV.Lokal
           </a>
           , Deutschlands größtem Netzwerk für Lokaljournalismus.
         </p>
 
-        <h2 className="font-serif text-xl font-bold text-[var(--nottulner-ink)] mt-8 mb-3">
+        <h2 className="font-serif text-xl font-bold text-[var(--nn-ink)] mt-8 mb-3">
           Mitmachen
         </h2>
 
@@ -66,10 +66,10 @@ function UeberUnsPage() {
           Du hast einen Tipp, eine Korrektur oder willst mitschreiben? Melde dich per E-Mail
           an{' '}
           <a
-            href="mailto:redaktion@nottulner.de"
-            className="text-[var(--nottulner-green)] hover:underline"
+            href="mailto:hallo@nottuln.news"
+            className="text-[var(--nn-green)] hover:underline"
           >
-            redaktion@nottulner.de
+            hallo@nottuln.news
           </a>
           .
         </p>

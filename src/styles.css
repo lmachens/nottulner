@@ -7,20 +7,20 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Nottulner brand */
-  --nottulner-green: #1e3a2f;
-  --nottulner-green-light: #2d5a47;
-  --nottulner-green-muted: #3d7a62;
-  --nottulner-accent: #c4553a;
-  --nottulner-sand: #f5f0e8;
-  --nottulner-sand-dark: #e8e0d4;
-  --nottulner-ink: #1a1a18;
-  --nottulner-ink-soft: #5c5c56;
-  --nottulner-ink-muted: #8a8a82;
-  --nottulner-rule: #d4cfc4;
-  --nottulner-rule-light: #e8e3d8;
-  --nottulner-bg: #faf8f4;
-  --nottulner-white: #ffffff;
+  /* nottuln.news brand */
+  --nn-green: #1e3a2f;
+  --nn-green-light: #2d5a47;
+  --nn-green-muted: #3d7a62;
+  --nn-accent: #c4553a;
+  --nn-sand: #f5f0e8;
+  --nn-sand-dark: #e8e0d4;
+  --nn-ink: #1a1a18;
+  --nn-ink-soft: #5c5c56;
+  --nn-ink-muted: #8a8a82;
+  --nn-rule: #d4cfc4;
+  --nn-rule-light: #e8e3d8;
+  --nn-bg: #faf8f4;
+  --nn-white: #ffffff;
 
   /* Category colors */
   --cat-wn: #2563eb;
@@ -104,9 +104,9 @@ body,
 
 body {
   margin: 0;
-  color: var(--nottulner-ink);
+  color: var(--nn-ink);
   font-family: var(--font-sans);
-  background-color: var(--nottulner-bg);
+  background-color: var(--nn-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -128,13 +128,13 @@ body::before {
 .editorial-rule {
   border: 0;
   height: 1px;
-  background: var(--nottulner-rule);
+  background: var(--nn-rule);
 }
 
 .editorial-rule-heavy {
   border: 0;
   height: 3px;
-  background: var(--nottulner-green);
+  background: var(--nn-green);
 }
 
 /* Page container */
@@ -149,7 +149,7 @@ body::before {
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: var(--nottulner-ink);
+  color: var(--nn-ink);
 }
 
 .headline-article {
@@ -157,7 +157,7 @@ body::before {
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  color: var(--nottulner-ink);
+  color: var(--nn-ink);
 }
 
 /* Category badge */
@@ -226,7 +226,7 @@ a.article-link {
 }
 
 a.article-link:hover .headline-article {
-  color: var(--nottulner-green-light);
+  color: var(--nn-green-light);
 }
 
 @layer base {

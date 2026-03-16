@@ -49,7 +49,7 @@ async function main() {
         messages: [
           {
             role: 'user',
-            content: `Du bist Redakteur des Lokalportals "Nottulner" (Nottuln, NRW).
+            content: `Du bist Redakteur des Lokalportals "nottuln.news" (Nottuln, NRW).
 
 Erstelle aus den folgenden Rohdaten einen kurzen Nachrichtenartikel (200-400 Wörter) im Markdown-Format.
 

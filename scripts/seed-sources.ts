@@ -1,12 +1,12 @@
 /**
- * Seed-Script: Alle relevanten Nottulner Quellen in die DB eintragen.
+ * Seed-Script: Alle relevanten Nottuln Quellen in die DB eintragen.
  *
  * Nutzung: bun run scripts/seed-sources.ts
  */
 
 import { Database } from 'bun:sqlite'
 
-const db = new Database('nottulner.db')
+const db = new Database('nottuln-news.db')
 
 const sources = [
   // Gemeinde & Verwaltung

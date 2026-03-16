@@ -1,9 +1,9 @@
-import { Database } from "bun:sqlite";
+import { Database } from 'bun:sqlite'
 
-const db = new Database("nottulner.db");
+const db = new Database('nottulner.db')
 
-db.exec("PRAGMA journal_mode = WAL");
-db.exec("PRAGMA foreign_keys = ON");
+db.exec('PRAGMA journal_mode = WAL')
+db.exec('PRAGMA foreign_keys = ON')
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS articles (
@@ -70,6 +70,28 @@ db.exec(`
     config TEXT,
     active INTEGER DEFAULT 1
   );
-`);
 
-export { db };
+  CREATE TABLE IF NOT EXISTS verified_facts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    topic TEXT NOT NULL,
+    keywords TEXT NOT NULL,
+    fact TEXT NOT NULL,
+    source TEXT NOT NULL,
+    verified_date TEXT NOT NULL,
+    created_at TEXT DEFAULT (datetime('now')),
+    updated_at TEXT DEFAULT (datetime('now')),
+    active INTEGER DEFAULT 1
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_facts_topic ON verified_facts(topic);
+  CREATE INDEX IF NOT EXISTS idx_facts_active ON verified_facts(active);
+`)
+
+// Schema-Migration: fact_check Spalte
+try {
+  db.exec(`ALTER TABLE articles ADD COLUMN fact_check TEXT`)
+} catch {
+  // Spalte existiert bereits
+}
+
+export { db }

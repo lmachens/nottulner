@@ -11,6 +11,7 @@
 import { db, logCron, slugify } from './lib'
 import { getUpcomingMeetings, getMeetingAgenda } from '../src/sources/sessionnet'
 import { sessionNetPrompt } from '../src/lib/prompts'
+import { runFactCheck } from '../src/lib/verified-facts'
 
 async function main() {
   console.log(`[sessionnet] Start ${new Date().toISOString()}`)
@@ -79,7 +80,7 @@ async function main() {
 
     let contextHint = ''
     if (relatedArticles.length > 0) {
-      contextHint = `\n\nBisherige Nottulner-Artikel zu "${meeting.committee}":\n`
+      contextHint = `\n\nBisherige nottuln.news-Artikel zu "${meeting.committee}":\n`
       contextHint += relatedArticles
         .map((a) => `- /artikel/${a.slug} (${a.published_at?.split('T')[0] ?? 'Entwurf'}): ${a.title}`)
         .join('\n')
@@ -108,16 +109,30 @@ async function main() {
     const slug = slugify(`${meeting.committee}-${meeting.date}`)
     const summary = `Vorschau auf die Sitzung "${meeting.committee}" am ${meeting.date} mit ${agenda.length} Tagesordnungspunkten.`
 
+    const sourcesJson = JSON.stringify([{ url: meeting.agendaUrl, title: `SessionNet: ${meeting.committee}`, accessed_at: new Date().toISOString() }])
+
+    // Automatischer Faktencheck mit Live-Recherche
+    let factCheckText: string | null = null
+    try {
+      console.log(`[sessionnet] Starte Faktencheck mit Recherche...`)
+      const fc = await runFactCheck(title, draftContent, sourcesJson)
+      factCheckText = fc.result
+      console.log(`[sessionnet] Faktencheck abgeschlossen (${fc.factsUsed} lokale Fakten + WebSearch)`)
+    } catch (e: any) {
+      console.log(`[sessionnet] Faktencheck fehlgeschlagen: ${e.message}`)
+    }
+
     db.run(
-      `INSERT OR IGNORE INTO articles (slug, title, content, summary, category, status, sources, ai_model)
-       VALUES (?, ?, ?, ?, 'rat', 'review', ?, ?)`,
+      `INSERT OR IGNORE INTO articles (slug, title, content, summary, category, status, sources, ai_model, fact_check)
+       VALUES (?, ?, ?, ?, 'rat', 'review', ?, ?, ?)`,
       [
         slug,
         title,
         draftContent,
         summary,
-        JSON.stringify([{ url: meeting.agendaUrl, title: `SessionNet: ${meeting.committee}`, accessed_at: new Date().toISOString() }]),
+        sourcesJson,
         'claude-sonnet-4-20250514',
+        factCheckText,
       ],
     )
 

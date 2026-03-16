@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 const subscribeFn = createServerFn({ method: 'POST' }).handler(
   async ({ data }: { data: { email: string; name?: string } }) => {
-    const { db } = await import('../../lib/db')
+    const { db } = await import('../../lib/db.server')
     const { getResend, FROM_EMAIL } = await import('../../lib/newsletter')
     const crypto = await import('crypto')
 
@@ -43,12 +43,12 @@ const subscribeFn = createServerFn({ method: 'POST' }).handler(
       await resend.emails.send({
         from: FROM_EMAIL,
         to: data.email,
-        subject: 'Nottulner Newsletter - Anmeldung bestätigen',
+        subject: 'nottuln.news Newsletter - Anmeldung bestätigen',
         html: `
           <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-            <h2 style="color: #1e3a2f;">Nottulner Newsletter</h2>
+            <h2 style="color: #1e3a2f;">nottuln.news Newsletter</h2>
             <p>Hallo${data.name ? ` ${data.name}` : ``},</p>
-            <p>bitte bestätige deine Anmeldung zum Nottulner Newsletter:</p>
+            <p>bitte bestätige deine Anmeldung zum nottuln.news Newsletter:</p>
             <p><a href="${confirmUrl}" style="display: inline-block; background: #1e3a2f; color: white; padding: 10px 24px; text-decoration: none; border-radius: 2px;">Anmeldung bestätigen</a></p>
             <p style="color: #888; font-size: 13px;">Falls du dich nicht angemeldet hast, ignoriere diese E-Mail einfach.</p>
           </div>
@@ -90,29 +90,29 @@ function NewsletterPage() {
         <h1 className="headline-display text-3xl sm:text-4xl mb-3">
           Nottuln diese Woche
         </h1>
-        <p className="text-[var(--nottulner-ink-soft)] mb-8 leading-relaxed">
+        <p className="text-[var(--nn-ink-soft)] mb-8 leading-relaxed">
           Jeden Freitag die wichtigsten Nachrichten aus Nottuln und Umgebung.
           Rat & Ausschüsse, Lokales, Faktencheck - kompakt in deinem Postfach. Kostenlos.
         </p>
 
         {status === 'sent' ? (
-          <div className="bg-white border border-[var(--nottulner-rule-light)] rounded-sm p-6">
-            <p className="font-semibold text-[var(--nottulner-green)] mb-1">Fast geschafft!</p>
-            <p className="text-sm text-[var(--nottulner-ink-soft)]">
+          <div className="bg-white border border-[var(--nn-rule-light)] rounded-sm p-6">
+            <p className="font-semibold text-[var(--nn-green)] mb-1">Fast geschafft!</p>
+            <p className="text-sm text-[var(--nn-ink-soft)]">
               Wir haben dir eine E-Mail geschickt. Klicke auf den Link, um deine Anmeldung zu bestätigen.
             </p>
           </div>
         ) : status === 'already' ? (
-          <div className="bg-white border border-[var(--nottulner-rule-light)] rounded-sm p-6">
-            <p className="font-semibold text-[var(--nottulner-ink)] mb-1">Bereits angemeldet</p>
-            <p className="text-sm text-[var(--nottulner-ink-soft)]">
+          <div className="bg-white border border-[var(--nn-rule-light)] rounded-sm p-6">
+            <p className="font-semibold text-[var(--nn-ink)] mb-1">Bereits angemeldet</p>
+            <p className="text-sm text-[var(--nn-ink-soft)]">
               Diese E-Mail-Adresse ist bereits für den Newsletter registriert.
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="bg-white border border-[var(--nottulner-rule-light)] rounded-sm p-6">
+          <form onSubmit={handleSubmit} className="bg-white border border-[var(--nn-rule-light)] rounded-sm p-6">
             <div className="mb-4">
-              <label className="block text-sm font-semibold text-[var(--nottulner-ink)] mb-1">
+              <label className="block text-sm font-semibold text-[var(--nn-ink)] mb-1">
                 E-Mail-Adresse *
               </label>
               <input
@@ -121,34 +121,34 @@ function NewsletterPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 placeholder="deine@email.de"
-                className="w-full px-3 py-2 border border-[var(--nottulner-rule)] rounded-sm text-sm focus:outline-none focus:border-[var(--nottulner-green)] transition-colors"
+                className="w-full px-3 py-2 border border-[var(--nn-rule)] rounded-sm text-sm focus:outline-none focus:border-[var(--nn-green)] transition-colors"
               />
             </div>
             <div className="mb-4">
-              <label className="block text-sm font-semibold text-[var(--nottulner-ink)] mb-1">
-                Name <span className="font-normal text-[var(--nottulner-ink-muted)]">(optional)</span>
+              <label className="block text-sm font-semibold text-[var(--nn-ink)] mb-1">
+                Name <span className="font-normal text-[var(--nn-ink-muted)]">(optional)</span>
               </label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Vorname"
-                className="w-full px-3 py-2 border border-[var(--nottulner-rule)] rounded-sm text-sm focus:outline-none focus:border-[var(--nottulner-green)] transition-colors"
+                className="w-full px-3 py-2 border border-[var(--nn-rule)] rounded-sm text-sm focus:outline-none focus:border-[var(--nn-green)] transition-colors"
               />
             </div>
             {status === 'error' && (
-              <p className="text-sm text-[var(--nottulner-accent)] mb-3">
+              <p className="text-sm text-[var(--nn-accent)] mb-3">
                 Es gab einen Fehler. Bitte versuche es erneut.
               </p>
             )}
             <button
               type="submit"
               disabled={status === 'loading'}
-              className="w-full bg-[var(--nottulner-green)] text-white text-sm font-semibold py-2.5 rounded-sm hover:bg-[var(--nottulner-green-light)] disabled:opacity-50 transition-colors cursor-pointer"
+              className="w-full bg-[var(--nn-green)] text-white text-sm font-semibold py-2.5 rounded-sm hover:bg-[var(--nn-green-light)] disabled:opacity-50 transition-colors cursor-pointer"
             >
               {status === 'loading' ? 'Wird verarbeitet...' : 'Newsletter abonnieren'}
             </button>
-            <p className="text-xs text-[var(--nottulner-ink-muted)] mt-3">
+            <p className="text-xs text-[var(--nn-ink-muted)] mt-3">
               Kein Spam. Jederzeit abmeldbar. Deine Daten bleiben in Deutschland.
             </p>
           </form>

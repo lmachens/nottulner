@@ -21,7 +21,7 @@ interface Source {
 async function fetchAndHash(url: string): Promise<{ content: string; hash: string } | null> {
   try {
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'Nottulner/1.0 (Lokalnachrichten)' },
+      headers: { 'User-Agent': 'nottuln.news/1.0' },
       signal: AbortSignal.timeout(15000),
     })
     if (!res.ok) return null
