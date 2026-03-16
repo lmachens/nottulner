@@ -1,9 +1,15 @@
 import { Database } from 'bun:sqlite'
+import { validateEnvironment } from './env.server'
+
+// Validate environment variables on startup
+validateEnvironment()
 
 const db = new Database('nottulner.db')
 
 db.exec('PRAGMA journal_mode = WAL')
 db.exec('PRAGMA foreign_keys = ON')
+db.exec('PRAGMA synchronous = NORMAL') // Better performance for WAL mode
+db.exec('PRAGMA cache_size = -64000') // 64MB cache
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS articles (
@@ -85,6 +91,26 @@ db.exec(`
 
   CREATE INDEX IF NOT EXISTS idx_facts_topic ON verified_facts(topic);
   CREATE INDEX IF NOT EXISTS idx_facts_active ON verified_facts(active);
+
+  -- Additional indexes for performance
+  CREATE INDEX IF NOT EXISTS idx_articles_status ON articles(status);
+  CREATE INDEX IF NOT EXISTS idx_articles_category ON articles(category);
+  CREATE INDEX IF NOT EXISTS idx_articles_published_at ON articles(published_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_articles_slug ON articles(slug);
+
+  CREATE INDEX IF NOT EXISTS idx_source_data_source ON source_data(source);
+  CREATE INDEX IF NOT EXISTS idx_source_data_external_id ON source_data(external_id);
+  CREATE INDEX IF NOT EXISTS idx_source_data_processed ON source_data(processed);
+  CREATE INDEX IF NOT EXISTS idx_source_data_article_id ON source_data(article_id);
+
+  CREATE INDEX IF NOT EXISTS idx_subscribers_confirmed ON subscribers(confirmed);
+  CREATE INDEX IF NOT EXISTS idx_subscribers_email ON subscribers(email);
+
+  CREATE INDEX IF NOT EXISTS idx_sources_active ON sources(active);
+  CREATE INDEX IF NOT EXISTS idx_sources_type ON sources(type);
+
+  CREATE INDEX IF NOT EXISTS idx_cron_log_job ON cron_log(job);
+  CREATE INDEX IF NOT EXISTS idx_cron_log_ran_at ON cron_log(ran_at DESC);
 `)
 
 // Schema-Migration: fact_check Spalte

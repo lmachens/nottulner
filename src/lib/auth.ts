@@ -1,17 +1,17 @@
 import { getCookie, setCookie, deleteCookie } from '@tanstack/react-start/server'
 import { createServerFn } from '@tanstack/react-start'
+import { env } from './env.server'
 
 const SESSION_COOKIE = 'nn_session'
 const SESSION_SECRET = 'nn_admin_token_2026'
 
 export const loginFn = createServerFn({ method: 'POST' }).handler(
   async ({ data: password }: { data: string }) => {
-    const adminPassword = process.env.ADMIN_PASSWORD
-    if (!adminPassword) throw new Error('ADMIN_PASSWORD nicht konfiguriert')
+    const adminPassword = env.ADMIN_PASSWORD
     if (password !== adminPassword) throw new Error('Falsches Passwort')
     setCookie(SESSION_COOKIE, SESSION_SECRET, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: env.IS_PRODUCTION,
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24 * 7, // 7 Tage

@@ -4,16 +4,7 @@
  */
 
 import { db } from './db.server'
-
-export interface VerifiedFact {
-  id?: number
-  topic: string
-  keywords: string[]
-  fact: string
-  source: string
-  verified_date: string
-  active?: boolean
-}
+import type { VerifiedFact } from './types'
 
 interface DBVerifiedFact {
   id: number
@@ -25,16 +16,38 @@ interface DBVerifiedFact {
   active: number
 }
 
+// Prepared statements for better performance
+const getAllActiveFactsStmt = db.query<DBVerifiedFact>('SELECT * FROM verified_facts WHERE active = 1')
+const getFactsByTopicStmt = db.query<DBVerifiedFact>('SELECT * FROM verified_facts WHERE topic = ? AND active = 1')
+const getFactStatsStmt = db.query<{ topic: string; count: number }>('SELECT topic, COUNT(*) as count FROM verified_facts WHERE active = 1 GROUP BY topic ORDER BY count DESC')
+const insertFactStmt = db.prepare('INSERT INTO verified_facts (topic, keywords, fact, source, verified_date, active) VALUES (?, ?, ?, ?, ?, 1)')
+const deactivateFactStmt = db.prepare('UPDATE verified_facts SET active = 0, updated_at = datetime("now") WHERE id = ?')
+const activateFactStmt = db.prepare('UPDATE verified_facts SET active = 1, updated_at = datetime("now") WHERE id = ?')
+const deleteFactStmt = db.prepare('DELETE FROM verified_facts WHERE id = ?')
+
+/**
+ * Converts DB fact to VerifiedFact
+ */
+function dbFactToVerifiedFact(dbFact: DBVerifiedFact): VerifiedFact {
+  return {
+    id: dbFact.id,
+    topic: dbFact.topic,
+    keywords: JSON.parse(dbFact.keywords),
+    fact: dbFact.fact,
+    source: dbFact.source,
+    verified_date: dbFact.verified_date,
+    active: dbFact.active === 1,
+  }
+}
+
 /**
  * Findet relevante Fakten basierend auf Keywords im Text
  */
 export function findRelevantFactsFromDB(text: string): VerifiedFact[] {
   const lowerText = text.toLowerCase()
 
-  // Alle aktiven Fakten holen
-  const allFacts = db
-    .query<DBVerifiedFact>('SELECT * FROM verified_facts WHERE active = 1')
-    .all()
+  // Alle aktiven Fakten holen (using prepared statement)
+  const allFacts = getAllActiveFactsStmt.all()
 
   // Fakten filtern, deren Keywords im Text vorkommen
   const relevant = allFacts.filter((dbFact) => {
@@ -43,15 +56,7 @@ export function findRelevantFactsFromDB(text: string): VerifiedFact[] {
   })
 
   // In VerifiedFact-Format konvertieren
-  return relevant.map((dbFact) => ({
-    id: dbFact.id,
-    topic: dbFact.topic,
-    keywords: JSON.parse(dbFact.keywords),
-    fact: dbFact.fact,
-    source: dbFact.source,
-    verified_date: dbFact.verified_date,
-    active: dbFact.active === 1,
-  }))
+  return relevant.map(dbFactToVerifiedFact)
 }
 
 /**
@@ -89,36 +94,14 @@ export function formatFactsForPrompt(facts: VerifiedFact[]): string {
  * Gibt alle aktiven Fakten zurück
  */
 export function getAllActiveFacts(): VerifiedFact[] {
-  const dbFacts = db.query<DBVerifiedFact>('SELECT * FROM verified_facts WHERE active = 1').all()
-
-  return dbFacts.map((dbFact) => ({
-    id: dbFact.id,
-    topic: dbFact.topic,
-    keywords: JSON.parse(dbFact.keywords),
-    fact: dbFact.fact,
-    source: dbFact.source,
-    verified_date: dbFact.verified_date,
-    active: dbFact.active === 1,
-  }))
+  return getAllActiveFactsStmt.all().map(dbFactToVerifiedFact)
 }
 
 /**
  * Gibt Fakten nach Thema zurück
  */
 export function getFactsByTopic(topic: string): VerifiedFact[] {
-  const dbFacts = db
-    .query<DBVerifiedFact>('SELECT * FROM verified_facts WHERE topic = ? AND active = 1')
-    .all(topic)
-
-  return dbFacts.map((dbFact) => ({
-    id: dbFact.id,
-    topic: dbFact.topic,
-    keywords: JSON.parse(dbFact.keywords),
-    fact: dbFact.fact,
-    source: dbFact.source,
-    verified_date: dbFact.verified_date,
-    active: dbFact.active === 1,
-  }))
+  return getFactsByTopicStmt.all(topic).map(dbFactToVerifiedFact)
 }
 
 /**
@@ -126,13 +109,7 @@ export function getFactsByTopic(topic: string): VerifiedFact[] {
  */
 export function addFact(fact: Omit<VerifiedFact, 'id' | 'active'>): number {
   const keywordsJson = JSON.stringify(fact.keywords)
-
-  const result = db.run(
-    `INSERT INTO verified_facts (topic, keywords, fact, source, verified_date, active)
-     VALUES (?, ?, ?, ?, ?, 1)`,
-    [fact.topic, keywordsJson, fact.fact, fact.source, fact.verified_date],
-  )
-
+  const result = insertFactStmt.run(fact.topic, keywordsJson, fact.fact, fact.source, fact.verified_date)
   return result.lastInsertRowid as number
 }
 
@@ -180,30 +157,26 @@ export function updateFact(id: number, updates: Partial<Omit<VerifiedFact, 'id'>
  * Deaktiviert einen Fakt (soft delete)
  */
 export function deactivateFact(id: number): void {
-  db.run('UPDATE verified_facts SET active = 0, updated_at = datetime("now") WHERE id = ?', [id])
+  deactivateFactStmt.run(id)
 }
 
 /**
  * Aktiviert einen Fakt
  */
 export function activateFact(id: number): void {
-  db.run('UPDATE verified_facts SET active = 1, updated_at = datetime("now") WHERE id = ?', [id])
+  activateFactStmt.run(id)
 }
 
 /**
  * Löscht einen Fakt permanent
  */
 export function deleteFact(id: number): void {
-  db.run('DELETE FROM verified_facts WHERE id = ?', [id])
+  deleteFactStmt.run(id)
 }
 
 /**
  * Statistiken über Fakten
  */
 export function getFactStats(): { topic: string; count: number }[] {
-  return db
-    .query<{ topic: string; count: number }>(
-      'SELECT topic, COUNT(*) as count FROM verified_facts WHERE active = 1 GROUP BY topic ORDER BY count DESC',
-    )
-    .all()
+  return getFactStatsStmt.all()
 }

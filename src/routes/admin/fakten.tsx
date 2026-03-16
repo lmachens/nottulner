@@ -8,8 +8,9 @@ import {
   updateFact,
   deactivateFact,
   activateFact,
-  type VerifiedFact,
 } from '../../lib/facts.server'
+import { validateFactInput, sanitizeText } from '../../lib/validation'
+import type { VerifiedFact } from '../../lib/types'
 
 // Server Functions
 const getFactsData = createServerFn({ method: 'GET' }).handler(async () => {
@@ -20,11 +21,18 @@ const getFactsData = createServerFn({ method: 'GET' }).handler(async () => {
 
 const addFactAction = createServerFn({ method: 'POST' }).handler(
   async ({ data }: { data: FormData }) => {
-    const topic = data.get('topic') as string
-    const keywords = (data.get('keywords') as string).split(',').map((k) => k.trim())
-    const fact = data.get('fact') as string
-    const source = data.get('source') as string
+    const topic = sanitizeText(data.get('topic') as string, 50)
+    const keywordsRaw = sanitizeText(data.get('keywords') as string, 500)
+    const keywords = keywordsRaw.split(',').map((k) => k.trim()).filter((k) => k.length > 0)
+    const fact = sanitizeText(data.get('fact') as string, 2000)
+    const source = sanitizeText(data.get('source') as string, 500)
     const verified_date = data.get('verified_date') as string
+
+    // Validate input
+    const validation = validateFactInput({ topic, keywords: keywordsRaw, fact, source, verified_date })
+    if (!validation.valid) {
+      return { success: false, errors: validation.errors }
+    }
 
     const id = addFact({ topic, keywords, fact, source, verified_date })
     return { success: true, id }
@@ -34,11 +42,18 @@ const addFactAction = createServerFn({ method: 'POST' }).handler(
 const updateFactAction = createServerFn({ method: 'POST' }).handler(
   async ({ data }: { data: FormData }) => {
     const id = parseInt(data.get('id') as string)
-    const topic = data.get('topic') as string
-    const keywords = (data.get('keywords') as string).split(',').map((k) => k.trim())
-    const fact = data.get('fact') as string
-    const source = data.get('source') as string
+    const topic = sanitizeText(data.get('topic') as string, 50)
+    const keywordsRaw = sanitizeText(data.get('keywords') as string, 500)
+    const keywords = keywordsRaw.split(',').map((k) => k.trim()).filter((k) => k.length > 0)
+    const fact = sanitizeText(data.get('fact') as string, 2000)
+    const source = sanitizeText(data.get('source') as string, 500)
     const verified_date = data.get('verified_date') as string
+
+    // Validate input
+    const validation = validateFactInput({ topic, keywords: keywordsRaw, fact, source, verified_date })
+    if (!validation.valid) {
+      return { success: false, errors: validation.errors }
+    }
 
     updateFact(id, { topic, keywords, fact, source, verified_date })
     return { success: true }
