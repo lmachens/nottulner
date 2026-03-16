@@ -68,6 +68,13 @@ function AdminLayout() {
               >
                 Fakten
               </Link>
+              <Link
+                to="/admin/claims"
+                className="text-white/70 hover:text-white no-underline transition-colors"
+                activeProps={{ className: 'text-white no-underline' }}
+              >
+                Claims
+              </Link>
             </nav>
           </div>
           <div className="flex items-center gap-3">

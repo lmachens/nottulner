@@ -86,11 +86,124 @@ db.exec(`
     verified_date TEXT NOT NULL,
     created_at TEXT DEFAULT (datetime('now')),
     updated_at TEXT DEFAULT (datetime('now')),
-    active INTEGER DEFAULT 1
+    active INTEGER DEFAULT 1,
+    last_checked TEXT DEFAULT (datetime('now'))
   );
 
   CREATE INDEX IF NOT EXISTS idx_facts_topic ON verified_facts(topic);
   CREATE INDEX IF NOT EXISTS idx_facts_active ON verified_facts(active);
+
+  -- Fact Checks: Überprüfung spezifischer Behauptungen
+  CREATE TABLE IF NOT EXISTS fact_checks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    claim TEXT NOT NULL,
+    claim_source TEXT,
+    claim_date TEXT,
+    verdict TEXT NOT NULL CHECK(verdict IN ('richtig', 'falsch', 'teilweise-richtig', 'unbelegt', 'veraltet')),
+    explanation TEXT NOT NULL,
+    context TEXT,
+    sources TEXT,
+    confidence INTEGER DEFAULT 100 CHECK(confidence >= 0 AND confidence <= 100),
+    related_article_id INTEGER REFERENCES articles(id),
+    related_fact_id INTEGER REFERENCES verified_facts(id),
+    status TEXT DEFAULT 'review' CHECK(status IN ('detected', 'review', 'verified', 'published', 'archived')),
+    reviewer_notes TEXT,
+    published_at TEXT,
+    created_at TEXT DEFAULT (datetime('now')),
+    updated_at TEXT DEFAULT (datetime('now'))
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_fact_checks_status ON fact_checks(status);
+  CREATE INDEX IF NOT EXISTS idx_fact_checks_verdict ON fact_checks(verdict);
+  CREATE INDEX IF NOT EXISTS idx_fact_checks_article ON fact_checks(related_article_id);
+  CREATE INDEX IF NOT EXISTS idx_fact_checks_published ON fact_checks(published_at DESC);
+
+  -- Claims: Automatisch erkannte Behauptungen
+  CREATE TABLE IF NOT EXISTS claims (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    text TEXT NOT NULL,
+    context TEXT,
+    source_article_id INTEGER REFERENCES articles(id),
+    source_type TEXT DEFAULT 'wn_article' CHECK(source_type IN ('wn_article', 'party_post', 'user_submission', 'sessionnet')),
+    claim_type TEXT CHECK(claim_type IN ('number', 'fact', 'opinion', 'prediction', 'quote')),
+    keywords TEXT,
+    status TEXT DEFAULT 'detected' CHECK(status IN ('detected', 'assigned', 'fact_checked', 'dismissed')),
+    assigned_fact_check_id INTEGER REFERENCES fact_checks(id),
+    priority INTEGER DEFAULT 3 CHECK(priority >= 1 AND priority <= 5),
+    detected_at TEXT DEFAULT (datetime('now'))
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_claims_status ON claims(status);
+  CREATE INDEX IF NOT EXISTS idx_claims_priority ON claims(priority DESC);
+  CREATE INDEX IF NOT EXISTS idx_claims_article ON claims(source_article_id);
+
+  -- Fact Timeline: Chronologische Entwicklung von Fakten
+  CREATE TABLE IF NOT EXISTS fact_timeline (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    fact_id INTEGER REFERENCES verified_facts(id),
+    date TEXT NOT NULL,
+    event TEXT NOT NULL,
+    value TEXT,
+    source TEXT,
+    notes TEXT,
+    created_at TEXT DEFAULT (datetime('now'))
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_timeline_fact ON fact_timeline(fact_id);
+  CREATE INDEX IF NOT EXISTS idx_timeline_date ON fact_timeline(date DESC);
+
+  -- Contradictions: Erkannte Widersprüche
+  CREATE TABLE IF NOT EXISTS contradictions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    claim1_id INTEGER REFERENCES claims(id),
+    claim2_id INTEGER REFERENCES claims(id),
+    fact_check_id INTEGER REFERENCES fact_checks(id),
+    description TEXT NOT NULL,
+    severity TEXT DEFAULT 'medium' CHECK(severity IN ('low', 'medium', 'high', 'critical')),
+    resolved INTEGER DEFAULT 0,
+    resolution_notes TEXT,
+    detected_at TEXT DEFAULT (datetime('now')),
+    resolved_at TEXT
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_contradictions_resolved ON contradictions(resolved);
+  CREATE INDEX IF NOT EXISTS idx_contradictions_severity ON contradictions(severity);
+
+  -- User Submissions: Öffentliche Faktencheck-Anfragen
+  CREATE TABLE IF NOT EXISTS fact_submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    claim TEXT NOT NULL,
+    source_url TEXT,
+    submitter_email TEXT,
+    submitter_name TEXT,
+    context TEXT,
+    status TEXT DEFAULT 'pending' CHECK(status IN ('pending', 'approved', 'in_progress', 'completed', 'rejected')),
+    assigned_fact_check_id INTEGER REFERENCES fact_checks(id),
+    rejection_reason TEXT,
+    submitted_at TEXT DEFAULT (datetime('now')),
+    processed_at TEXT
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_submissions_status ON fact_submissions(status);
+  CREATE INDEX IF NOT EXISTS idx_submissions_date ON fact_submissions(submitted_at DESC);
+
+  -- Source Research: Automatische Quellen-Recherche
+  CREATE TABLE IF NOT EXISTS source_research (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    claim_id INTEGER REFERENCES claims(id),
+    fact_check_id INTEGER REFERENCES fact_checks(id),
+    source_type TEXT NOT NULL CHECK(source_type IN ('sessionnet', 'gemeinde_website', 'open_data', 'legal_text', 'news_archive', 'manual')),
+    url TEXT,
+    title TEXT,
+    content TEXT,
+    relevance_score INTEGER CHECK(relevance_score >= 0 AND relevance_score <= 100),
+    extracted_data TEXT,
+    fetched_at TEXT DEFAULT (datetime('now'))
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_research_claim ON source_research(claim_id);
+  CREATE INDEX IF NOT EXISTS idx_research_fact_check ON source_research(fact_check_id);
+  CREATE INDEX IF NOT EXISTS idx_research_relevance ON source_research(relevance_score DESC);
 
   -- Additional indexes for performance
   CREATE INDEX IF NOT EXISTS idx_articles_status ON articles(status);

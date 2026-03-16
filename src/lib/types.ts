@@ -90,6 +90,104 @@ export interface VerifiedFact {
   source: string
   verified_date: string
   active?: boolean
+  last_checked?: string
+}
+
+export type FactCheckVerdict = 'richtig' | 'falsch' | 'teilweise-richtig' | 'unbelegt' | 'veraltet'
+export type FactCheckStatus = 'detected' | 'review' | 'verified' | 'published' | 'archived'
+
+export interface FactCheck {
+  id?: number
+  claim: string
+  claim_source?: string
+  claim_date?: string
+  verdict: FactCheckVerdict
+  explanation: string
+  context?: string
+  sources?: string // JSON
+  confidence?: number
+  related_article_id?: number
+  related_fact_id?: number
+  status: FactCheckStatus
+  reviewer_notes?: string
+  published_at?: string
+  created_at?: string
+  updated_at?: string
+}
+
+export type ClaimType = 'number' | 'fact' | 'opinion' | 'prediction' | 'quote'
+export type ClaimStatus = 'detected' | 'assigned' | 'fact_checked' | 'dismissed'
+export type SourceType = 'wn_article' | 'party_post' | 'user_submission' | 'sessionnet'
+
+export interface Claim {
+  id?: number
+  text: string
+  context?: string
+  source_article_id?: number
+  source_type: SourceType
+  claim_type?: ClaimType
+  keywords?: string // JSON
+  status: ClaimStatus
+  assigned_fact_check_id?: number
+  priority: number // 1-5
+  detected_at?: string
+}
+
+export interface FactTimeline {
+  id?: number
+  fact_id: number
+  date: string
+  event: string
+  value?: string
+  source?: string
+  notes?: string
+  created_at?: string
+}
+
+export type ContradictionSeverity = 'low' | 'medium' | 'high' | 'critical'
+
+export interface Contradiction {
+  id?: number
+  claim1_id?: number
+  claim2_id?: number
+  fact_check_id?: number
+  description: string
+  severity: ContradictionSeverity
+  resolved: boolean
+  resolution_notes?: string
+  detected_at?: string
+  resolved_at?: string
+}
+
+export type SubmissionStatus = 'pending' | 'approved' | 'in_progress' | 'completed' | 'rejected'
+
+export interface FactSubmission {
+  id?: number
+  claim: string
+  source_url?: string
+  submitter_email?: string
+  submitter_name?: string
+  context?: string
+  status: SubmissionStatus
+  assigned_fact_check_id?: number
+  rejection_reason?: string
+  submitted_at?: string
+  processed_at?: string
+}
+
+export type ResearchSourceType = 'sessionnet' | 'gemeinde_website' | 'open_data' | 'legal_text' | 'news_archive' | 'manual'
+
+export interface SourceResearch {
+  id?: number
+  claim_id?: number
+  fact_check_id?: number
+  source_type: ResearchSourceType
+  url?: string
+  title?: string
+  content?: string
+  relevance_score?: number
+  extracted_data?: string // JSON
+  fetched_at?: string
 }
 
 // Cron Types
