@@ -10,6 +10,9 @@
  */
 
 import { $ } from 'bun'
+import { writeFileSync, unlinkSync } from 'fs'
+import { tmpdir } from 'os'
+import { join } from 'path'
 
 export interface ClaudeCodeOptions {
   prompt: string
@@ -28,7 +31,7 @@ export interface ClaudeCodeResult {
 
 /**
  * Execute Claude Code CLI command
- * Uses --execute flag for automatic execution without confirmation
+ * Uses --print flag for non-interactive mode (prints response and exits)
  */
 export async function executeClaudeCode(
   options: ClaudeCodeOptions
@@ -36,32 +39,53 @@ export async function executeClaudeCode(
   const startTime = Date.now()
   const { prompt, context, systemPrompt, outputFormat = 'text', timeout = 300000 } = options
 
-  try {
-    // Build the full prompt
-    let fullPrompt = ''
+  // Write prompt to a temporary file to avoid argument length/escaping issues
+  const tmpFile = join(tmpdir(), `claude-prompt-${Date.now()}.txt`)
 
-    if (systemPrompt) {
-      fullPrompt += `SYSTEM INSTRUCTIONS:\n${systemPrompt}\n\n`
-    }
+  try {
+    // Build the user prompt
+    let userPrompt = ''
 
     if (context) {
-      fullPrompt += `CONTEXT:\n${context}\n\n`
+      userPrompt += `CONTEXT:\n${context}\n\n`
     }
 
-    fullPrompt += `TASK:\n${prompt}`
+    userPrompt += prompt
 
     if (outputFormat === 'json') {
-      fullPrompt += '\n\nIMPORTANT: Return ONLY valid JSON, no markdown formatting, no explanations.'
+      userPrompt += '\n\nIMPORTANT: Return ONLY valid JSON, no markdown formatting, no explanations.'
     }
 
-    console.log('[Claude Code] Executing with prompt length:', fullPrompt.length)
+    console.log('[Claude Code] Executing with prompt length:', userPrompt.length)
 
-    // Execute claude command with --execute flag for non-interactive mode
-    // The command will automatically proceed without asking for confirmation
-    const result = await $`claude --execute ${fullPrompt}`.timeout(timeout).text()
+    // Write prompt to temporary file
+    writeFileSync(tmpFile, userPrompt, 'utf-8')
+
+    // Execute claude command with --print flag, reading from stdin
+    // Use --system-prompt for system instructions if provided
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error('Timeout')), timeout)
+    })
+
+    let commandPromise: Promise<string>
+    if (systemPrompt) {
+      // Use stdin to pass the prompt to avoid command line length issues
+      commandPromise = $`cat ${tmpFile} | claude --print --system-prompt ${systemPrompt}`.text()
+    } else {
+      commandPromise = $`cat ${tmpFile} | claude --print`.text()
+    }
+
+    const result = await Promise.race([commandPromise, timeoutPromise])
 
     const executionTime = Date.now() - startTime
     console.log(`[Claude Code] Completed in ${executionTime}ms`)
+
+    // Clean up temporary file
+    try {
+      unlinkSync(tmpFile)
+    } catch {
+      // Ignore cleanup errors
+    }
 
     return {
       success: true,
@@ -71,6 +95,13 @@ export async function executeClaudeCode(
   } catch (error: any) {
     const executionTime = Date.now() - startTime
     console.error('[Claude Code] Error:', error.message)
+
+    // Clean up temporary file
+    try {
+      unlinkSync(tmpFile)
+    } catch {
+      // Ignore cleanup errors
+    }
 
     return {
       success: false,
@@ -118,7 +149,7 @@ export async function executeClaudeCodeJSON<T = any>(
  */
 export async function isClaudeCodeAvailable(): Promise<boolean> {
   try {
-    await $`claude --version`.quiet()
+    await $`claude --version`.text()
     return true
   } catch {
     return false
