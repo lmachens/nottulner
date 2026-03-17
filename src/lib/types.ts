@@ -255,3 +255,37 @@ export interface PartyNews {
   date?: string
   url: string
 }
+
+// Person Types
+export type MentionType = 'statement' | 'quote' | 'subject' | 'author' | 'source'
+
+export interface Person {
+  id?: number
+  name: string
+  role?: string
+  party?: string
+  organization?: string
+  first_mentioned: string
+  last_mentioned: string
+  mention_count: number
+  topics?: string // JSON array of topics
+  notes?: string
+  created_at?: string
+  updated_at?: string
+}
+
+export interface PersonMention {
+  id?: number
+  person_id: number
+  article_id?: number
+  claim_id?: number
+  fact_check_id?: number
+  context?: string
+  quote?: string
+  mention_type: MentionType
+  mentioned_at?: string
+}
+
+export interface PersonWithMentions extends Person {
+  recent_mentions?: PersonMention[]
+}

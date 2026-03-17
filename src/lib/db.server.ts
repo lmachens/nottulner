@@ -205,6 +205,47 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_research_fact_check ON source_research(fact_check_id);
   CREATE INDEX IF NOT EXISTS idx_research_relevance ON source_research(relevance_score DESC);
 
+  -- Persons: Tracking von Akteuren und Personen
+  CREATE TABLE IF NOT EXISTS persons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    role TEXT,
+    party TEXT,
+    organization TEXT,
+    first_mentioned TEXT NOT NULL,
+    last_mentioned TEXT NOT NULL,
+    mention_count INTEGER DEFAULT 1,
+    topics TEXT,
+    notes TEXT,
+    created_at TEXT DEFAULT (datetime('now')),
+    updated_at TEXT DEFAULT (datetime('now'))
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_persons_name ON persons(name);
+  CREATE INDEX IF NOT EXISTS idx_persons_role ON persons(role);
+  CREATE INDEX IF NOT EXISTS idx_persons_party ON persons(party);
+  CREATE INDEX IF NOT EXISTS idx_persons_organization ON persons(organization);
+
+  -- Person Mentions: Erwähnungen von Personen in Content
+  CREATE TABLE IF NOT EXISTS person_mentions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    person_id INTEGER NOT NULL REFERENCES persons(id) ON DELETE CASCADE,
+    article_id INTEGER REFERENCES articles(id) ON DELETE CASCADE,
+    claim_id INTEGER REFERENCES claims(id) ON DELETE CASCADE,
+    fact_check_id INTEGER REFERENCES fact_checks(id) ON DELETE CASCADE,
+    context TEXT,
+    quote TEXT,
+    mention_type TEXT NOT NULL CHECK(mention_type IN ('statement', 'quote', 'subject', 'author', 'source')),
+    mentioned_at TEXT DEFAULT (datetime('now'))
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_mentions_person ON person_mentions(person_id);
+  CREATE INDEX IF NOT EXISTS idx_mentions_article ON person_mentions(article_id);
+  CREATE INDEX IF NOT EXISTS idx_mentions_claim ON person_mentions(claim_id);
+  CREATE INDEX IF NOT EXISTS idx_mentions_fact_check ON person_mentions(fact_check_id);
+  CREATE INDEX IF NOT EXISTS idx_mentions_type ON person_mentions(mention_type);
+  CREATE INDEX IF NOT EXISTS idx_mentions_date ON person_mentions(mentioned_at DESC);
+
   -- Additional indexes for performance
   CREATE INDEX IF NOT EXISTS idx_articles_status ON articles(status);
   CREATE INDEX IF NOT EXISTS idx_articles_category ON articles(category);
