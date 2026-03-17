@@ -6,6 +6,7 @@ import {
   updateClaim,
   getDetectedClaimsCount,
   createFactCheck,
+  createFactCheckFromClaim,
 } from '../../lib/factcheck.server'
 import { checkForContradictions } from '../../lib/claim-detector.server'
 
@@ -54,6 +55,19 @@ const checkContradictionsAction = createServerFn({ method: 'POST' }).handler(
 
     await checkForContradictions(id, text)
     return { success: true }
+  }
+)
+
+const autoResearchFactCheckAction = createServerFn({ method: 'POST' }).handler(
+  async ({ data }: { data: FormData }) => {
+    const claimId = parseInt(data.get('claimId') as string)
+
+    try {
+      const factCheckId = await createFactCheckFromClaim(claimId)
+      return { success: true, factCheckId }
+    } catch (error: any) {
+      return { success: false, error: error.message }
+    }
   }
 )
 
@@ -210,6 +224,18 @@ function ClaimsPage() {
                     disabled={claim.status !== 'detected'}
                   >
                     Zuweisen
+                  </button>
+                </form>
+
+                <form action={autoResearchFactCheckAction.url} method="POST" className="inline">
+                  <input type="hidden" name="claimId" value={claim.id} />
+                  <button
+                    type="submit"
+                    className="text-xs px-2 py-1 bg-green-50 text-green-700 rounded-sm hover:bg-green-100 font-semibold"
+                    disabled={claim.status === 'fact_checked' || claim.status === 'dismissed'}
+                    title="Automatische Recherche via Claude Code (10 Min)"
+                  >
+                    🔍 Recherchieren
                   </button>
                 </form>
 
