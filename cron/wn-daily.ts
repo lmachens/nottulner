@@ -21,9 +21,10 @@
 
 import { db, logCron, slugify } from './lib'
 import { getNewestIssue, getTeasers, getFullArticles } from '../src/sources/wn-epaper'
-import { wnDailyPrompt } from '../src/lib/prompts'
-import { findRelevantFactsFromDB, formatFactsForPrompt } from '../src/lib/facts.server'
-import { detectClaimsInText, checkForContradictions } from '../src/lib/claim-detector.server'
+import { findRelevantFactsFromDB } from '../src/lib/facts.server'
+import { generateWNDailyArticle } from '../src/lib/article-generator.server'
+import { detectClaimsViaClaudeCode, checkContradictionsViaClaudeCode } from '../src/lib/claim-detector-code.server'
+import { extractAndSavePersons } from '../src/lib/person-extractor.server'
 
 const hasAuth = Boolean(process.env.WN_EMAIL && process.env.WN_PASSWORD)
 
@@ -131,10 +132,7 @@ ${relatedArticles.map((a) => `- /artikel/${a.slug} (${a.published_at?.split('T')
 Wenn ein Thema bereits in einem früheren Überblick behandelt wurde, verweise darauf mit Link (z.B. "Wie bereits [berichtet](/artikel/slug), ...").`
   }
 
-  // 7. Claude-Draft generieren
-  const Anthropic = (await import('@anthropic-ai/sdk')).default
-  const client = new Anthropic()
-
+  // 7. Claude Code Draft generieren
   const articleList = (relevant.length > 0 ? relevant : articleData.slice(0, 15))
     .map(
       (a, i) =>
@@ -155,33 +153,17 @@ Wenn ein Thema bereits in einem früheren Überblick behandelt wurde, verweise d
     })
   }
 
-  const factsBlock = formatFactsForPrompt(facts)
-
-  // Basis-Prompt mit Fakten erweitern
-  const basePrompt = wnDailyPrompt(issue.date, articleList, contextHint)
-
-  const prompt = facts.length > 0
-    ? `${basePrompt}
-
-${factsBlock}
-
-WICHTIG für die Artikel-Erstellung:
-- Wenn Artikel über Windkraft, GW Nottuln, Sportvereine oder lokale Politik berichten, nutze die verifizierten Fakten oben für zusätzlichen Kontext
-- Bei Leserbriefen oder Meinungsartikeln: Ergänze sachliche Informationen aus den verifizierten Fakten, um einseitige Darstellungen auszugleichen
-- Markiere ergänzte Fakten klar als zusätzliche Information (z.B. "Laut [Quelle] beträgt X allerdings Y")
-- Bleibe neutral und faktenbasiert`
-    : basePrompt
-
-  const message = await client.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 2048,
-    messages: [{ role: 'user', content: prompt }],
+  // Artikel via Claude Code generieren
+  const articlesToProcess = (relevant.length > 0 ? relevant : articleData.slice(0, 15))
+  const { content: draftContent } = await generateWNDailyArticle({
+    issueDate: issue.date,
+    articles: articlesToProcess,
+    contextHint,
+    facts,
   })
 
-  const draftContent = message.content.find((b) => b.type === 'text')?.text ?? ''
-
   if (!draftContent) {
-    logCron('wn-daily', 'error', 'Claude hat keinen Text generiert')
+    logCron('wn-daily', 'error', 'Claude Code hat keinen Text generiert')
     return
   }
 
@@ -211,42 +193,49 @@ WICHTIG für die Artikel-Erstellung:
       draftContent,
       summary,
       sourcesJson,
-      'claude-sonnet-4-20250514',
-      prompt.substring(0, 500) + '...',
+      'claude-code-local',
+      `WN Tagesüberblick ${issue.date} mit ${facts.length} Fakten`,
       factCheckText,
     ],
   )
 
   const articleId = result.lastInsertRowid as number
 
-  // 8. Automatische Claim-Detection für relevante Artikel
-  console.log('[wn-daily] Starte automatische Claim-Erkennung...')
+  // 8. Automatische Claim-Detection und Person-Extraktion für relevante Artikel
+  console.log('[wn-daily] Starte automatische Claim-Erkennung und Person-Extraktion...')
   let totalClaims = 0
+  let totalPersons = 0
 
   for (const article of relevant) {
     const fullText = `${article.supertitle || ''} ${article.title}\n\n${article.text}`
+    const articleTitle = `${article.supertitle ? article.supertitle + ': ' : ''}${article.title}`
 
     try {
-      const claimIds = await detectClaimsInText(fullText, articleId, 'wn_article')
+      // Claim Detection via Claude Code
+      const claimIds = await detectClaimsViaClaudeCode(fullText, articleId, 'wn_article')
       totalClaims += claimIds.length
 
       // Prüfe Widersprüche für erkannte Claims
       for (const claimId of claimIds) {
         const claim = db.query<{ text: string }>('SELECT text FROM claims WHERE id = ?').get(claimId)
         if (claim) {
-          await checkForContradictions(claimId, claim.text)
+          await checkContradictionsViaClaudeCode(claimId, claim.text)
         }
       }
 
-      if (claimIds.length > 0) {
-        console.log(`  - "${article.title}": ${claimIds.length} Claims erkannt`)
+      // Person Extraction via Claude Code
+      const personsCount = await extractAndSavePersons(articleId, fullText, articleTitle)
+      totalPersons += personsCount
+
+      if (claimIds.length > 0 || personsCount > 0) {
+        console.log(`  - "${article.title}": ${claimIds.length} Claims, ${personsCount} Personen erkannt`)
       }
     } catch (error) {
       console.error(`  - Fehler bei "${article.title}":`, error)
     }
   }
 
-  console.log(`[wn-daily] Insgesamt ${totalClaims} Claims aus ${relevant.length} Artikeln erkannt`)
+  console.log(`[wn-daily] Insgesamt ${totalClaims} Claims und ${totalPersons} Personen aus ${relevant.length} Artikeln erkannt`)
 
   // Mark source_data as processed
   db.run(
@@ -255,7 +244,11 @@ WICHTIG für die Artikel-Erstellung:
   )
 
   console.log(`[wn-daily] Draft erstellt: "${title}" (Status: review)`)
-  logCron('wn-daily', 'ok', `${relevant.length} Nottuln-Artikel, Draft erstellt: ${slug}, ${totalClaims} Claims erkannt`)
+  logCron(
+    'wn-daily',
+    'ok',
+    `${relevant.length} Nottuln-Artikel, Draft erstellt: ${slug}, ${totalClaims} Claims erkannt, ${totalPersons} Personen extrahiert`
+  )
 }
 
 main().catch((err) => {
