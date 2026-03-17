@@ -19,12 +19,14 @@ import { Route as NewsletterIndexRouteImport } from './routes/newsletter/index'
 import { Route as FaktenchecksIndexRouteImport } from './routes/faktenchecks/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as RubrikCategoryRouteImport } from './routes/rubrik/$category'
+import { Route as PersonIdRouteImport } from './routes/person/$id'
 import { Route as NewsletterBestaetigenRouteImport } from './routes/newsletter/bestaetigen'
 import { Route as NewsletterAbmeldenRouteImport } from './routes/newsletter/abmelden'
 import { Route as FaktencheckIdRouteImport } from './routes/faktencheck/$id'
 import { Route as ArtikelSlugRouteImport } from './routes/artikel/$slug'
 import { Route as AdminSubmissionsRouteImport } from './routes/admin/submissions'
 import { Route as AdminQuellenRouteImport } from './routes/admin/quellen'
+import { Route as AdminPersonenRouteImport } from './routes/admin/personen'
 import { Route as AdminNewsletterRouteImport } from './routes/admin/newsletter'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminFaktenRouteImport } from './routes/admin/fakten'
@@ -83,6 +85,11 @@ const RubrikCategoryRoute = RubrikCategoryRouteImport.update({
   path: '/rubrik/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonIdRoute = PersonIdRouteImport.update({
+  id: '/person/$id',
+  path: '/person/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NewsletterBestaetigenRoute = NewsletterBestaetigenRouteImport.update({
   id: '/newsletter/bestaetigen',
   path: '/newsletter/bestaetigen',
@@ -111,6 +118,11 @@ const AdminSubmissionsRoute = AdminSubmissionsRouteImport.update({
 const AdminQuellenRoute = AdminQuellenRouteImport.update({
   id: '/quellen',
   path: '/quellen',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminPersonenRoute = AdminPersonenRouteImport.update({
+  id: '/personen',
+  path: '/personen',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminNewsletterRoute = AdminNewsletterRouteImport.update({
@@ -162,12 +174,14 @@ export interface FileRoutesByFullPath {
   '/admin/fakten': typeof AdminFaktenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
+  '/admin/personen': typeof AdminPersonenRoute
   '/admin/quellen': typeof AdminQuellenRoute
   '/admin/submissions': typeof AdminSubmissionsRoute
   '/artikel/$slug': typeof ArtikelSlugRoute
   '/faktencheck/$id': typeof FaktencheckIdRoute
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
+  '/person/$id': typeof PersonIdRoute
   '/rubrik/$category': typeof RubrikCategoryRoute
   '/admin/': typeof AdminIndexRoute
   '/faktenchecks/': typeof FaktenchecksIndexRoute
@@ -186,12 +200,14 @@ export interface FileRoutesByTo {
   '/admin/fakten': typeof AdminFaktenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
+  '/admin/personen': typeof AdminPersonenRoute
   '/admin/quellen': typeof AdminQuellenRoute
   '/admin/submissions': typeof AdminSubmissionsRoute
   '/artikel/$slug': typeof ArtikelSlugRoute
   '/faktencheck/$id': typeof FaktencheckIdRoute
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
+  '/person/$id': typeof PersonIdRoute
   '/rubrik/$category': typeof RubrikCategoryRoute
   '/admin': typeof AdminIndexRoute
   '/faktenchecks': typeof FaktenchecksIndexRoute
@@ -212,12 +228,14 @@ export interface FileRoutesById {
   '/admin/fakten': typeof AdminFaktenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
+  '/admin/personen': typeof AdminPersonenRoute
   '/admin/quellen': typeof AdminQuellenRoute
   '/admin/submissions': typeof AdminSubmissionsRoute
   '/artikel/$slug': typeof ArtikelSlugRoute
   '/faktencheck/$id': typeof FaktencheckIdRoute
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
+  '/person/$id': typeof PersonIdRoute
   '/rubrik/$category': typeof RubrikCategoryRoute
   '/admin/': typeof AdminIndexRoute
   '/faktenchecks/': typeof FaktenchecksIndexRoute
@@ -239,12 +257,14 @@ export interface FileRouteTypes {
     | '/admin/fakten'
     | '/admin/login'
     | '/admin/newsletter'
+    | '/admin/personen'
     | '/admin/quellen'
     | '/admin/submissions'
     | '/artikel/$slug'
     | '/faktencheck/$id'
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
+    | '/person/$id'
     | '/rubrik/$category'
     | '/admin/'
     | '/faktenchecks/'
@@ -263,12 +283,14 @@ export interface FileRouteTypes {
     | '/admin/fakten'
     | '/admin/login'
     | '/admin/newsletter'
+    | '/admin/personen'
     | '/admin/quellen'
     | '/admin/submissions'
     | '/artikel/$slug'
     | '/faktencheck/$id'
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
+    | '/person/$id'
     | '/rubrik/$category'
     | '/admin'
     | '/faktenchecks'
@@ -288,12 +310,14 @@ export interface FileRouteTypes {
     | '/admin/fakten'
     | '/admin/login'
     | '/admin/newsletter'
+    | '/admin/personen'
     | '/admin/quellen'
     | '/admin/submissions'
     | '/artikel/$slug'
     | '/faktencheck/$id'
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
+    | '/person/$id'
     | '/rubrik/$category'
     | '/admin/'
     | '/faktenchecks/'
@@ -312,6 +336,7 @@ export interface RootRouteChildren {
   FaktencheckIdRoute: typeof FaktencheckIdRoute
   NewsletterAbmeldenRoute: typeof NewsletterAbmeldenRoute
   NewsletterBestaetigenRoute: typeof NewsletterBestaetigenRoute
+  PersonIdRoute: typeof PersonIdRoute
   RubrikCategoryRoute: typeof RubrikCategoryRoute
   FaktenchecksIndexRoute: typeof FaktenchecksIndexRoute
   NewsletterIndexRoute: typeof NewsletterIndexRoute
@@ -389,6 +414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RubrikCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/person/$id': {
+      id: '/person/$id'
+      path: '/person/$id'
+      fullPath: '/person/$id'
+      preLoaderRoute: typeof PersonIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/newsletter/bestaetigen': {
       id: '/newsletter/bestaetigen'
       path: '/newsletter/bestaetigen'
@@ -429,6 +461,13 @@ declare module '@tanstack/react-router' {
       path: '/quellen'
       fullPath: '/admin/quellen'
       preLoaderRoute: typeof AdminQuellenRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/personen': {
+      id: '/admin/personen'
+      path: '/personen'
+      fullPath: '/admin/personen'
+      preLoaderRoute: typeof AdminPersonenRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/newsletter': {
@@ -490,6 +529,7 @@ interface AdminRouteRouteChildren {
   AdminFaktenRoute: typeof AdminFaktenRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminNewsletterRoute: typeof AdminNewsletterRoute
+  AdminPersonenRoute: typeof AdminPersonenRoute
   AdminQuellenRoute: typeof AdminQuellenRoute
   AdminSubmissionsRoute: typeof AdminSubmissionsRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -503,6 +543,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminFaktenRoute: AdminFaktenRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminNewsletterRoute: AdminNewsletterRoute,
+  AdminPersonenRoute: AdminPersonenRoute,
   AdminQuellenRoute: AdminQuellenRoute,
   AdminSubmissionsRoute: AdminSubmissionsRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -524,6 +565,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaktencheckIdRoute: FaktencheckIdRoute,
   NewsletterAbmeldenRoute: NewsletterAbmeldenRoute,
   NewsletterBestaetigenRoute: NewsletterBestaetigenRoute,
+  PersonIdRoute: PersonIdRoute,
   RubrikCategoryRoute: RubrikCategoryRoute,
   FaktenchecksIndexRoute: FaktenchecksIndexRoute,
   NewsletterIndexRoute: NewsletterIndexRoute,
