@@ -82,6 +82,20 @@ function AdminLayout() {
               >
                 Faktenchecks
               </Link>
+              <Link
+                to="/admin/submissions"
+                className="text-white/70 hover:text-white no-underline transition-colors"
+                activeProps={{ className: 'text-white no-underline' }}
+              >
+                Anfragen
+              </Link>
+              <Link
+                to="/admin/contradictions"
+                className="text-white/70 hover:text-white no-underline transition-colors"
+                activeProps={{ className: 'text-white no-underline' }}
+              >
+                Widersprüche
+              </Link>
             </nav>
           </div>
           <div className="flex items-center gap-3">

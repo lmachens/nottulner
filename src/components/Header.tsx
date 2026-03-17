@@ -45,6 +45,13 @@ export default function Header() {
               </Link>
             ))}
             <Link
+              to="/faktenchecks"
+              className="text-[var(--nn-ink-soft)] hover:text-[var(--nn-green)] transition-colors no-underline"
+              activeProps={{ className: 'text-[var(--nn-green)] no-underline' }}
+            >
+              Faktenchecks
+            </Link>
+            <Link
               to="/newsletter"
               className="text-[var(--nn-ink-soft)] hover:text-[var(--nn-green)] transition-colors no-underline"
               activeProps={{ className: 'text-[var(--nn-green)] no-underline' }}
