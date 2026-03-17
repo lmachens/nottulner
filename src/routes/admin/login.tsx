@@ -53,10 +53,19 @@ function LoginPage() {
         setLoading(false)
       }
     } catch (err: any) {
-      if (err.message?.includes('redirect')) {
-        // Redirect ist erfolgt - das ist gut
+      // TanStack Router redirects throw a Response object with redirect info
+      // This is expected behavior, not an actual error
+      if (
+        err?.options?.isSerializedRedirect ||
+        err?.type === 'redirect' ||
+        err?.message?.includes('redirect') ||
+        err?.redirect
+      ) {
+        // Redirect is happening - this is good, manually navigate
+        window.location.href = '/admin'
         return
       }
+      console.error('Login error:', err)
       setError('Ein Fehler ist aufgetreten')
       setLoading(false)
     }

@@ -11,19 +11,26 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UeberUnsRouteImport } from './routes/ueber-uns'
 import { Route as ImpressumRouteImport } from './routes/impressum'
+import { Route as FaktencheckAnfrageRouteImport } from './routes/faktencheck-anfrage'
 import { Route as DatenschutzRouteImport } from './routes/datenschutz'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as NewsletterIndexRouteImport } from './routes/newsletter/index'
+import { Route as FaktenchecksIndexRouteImport } from './routes/faktenchecks/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as RubrikCategoryRouteImport } from './routes/rubrik/$category'
 import { Route as NewsletterBestaetigenRouteImport } from './routes/newsletter/bestaetigen'
 import { Route as NewsletterAbmeldenRouteImport } from './routes/newsletter/abmelden'
+import { Route as FaktencheckIdRouteImport } from './routes/faktencheck/$id'
 import { Route as ArtikelSlugRouteImport } from './routes/artikel/$slug'
+import { Route as AdminSubmissionsRouteImport } from './routes/admin/submissions'
 import { Route as AdminQuellenRouteImport } from './routes/admin/quellen'
 import { Route as AdminNewsletterRouteImport } from './routes/admin/newsletter'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminFaktenRouteImport } from './routes/admin/fakten'
+import { Route as AdminFactChecksRouteImport } from './routes/admin/fact-checks'
+import { Route as AdminContradictionsRouteImport } from './routes/admin/contradictions'
+import { Route as AdminClaimsRouteImport } from './routes/admin/claims'
 import { Route as AdminReviewIdRouteImport } from './routes/admin/review/$id'
 
 const UeberUnsRoute = UeberUnsRouteImport.update({
@@ -34,6 +41,11 @@ const UeberUnsRoute = UeberUnsRouteImport.update({
 const ImpressumRoute = ImpressumRouteImport.update({
   id: '/impressum',
   path: '/impressum',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaktencheckAnfrageRoute = FaktencheckAnfrageRouteImport.update({
+  id: '/faktencheck-anfrage',
+  path: '/faktencheck-anfrage',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DatenschutzRoute = DatenschutzRouteImport.update({
@@ -56,6 +68,11 @@ const NewsletterIndexRoute = NewsletterIndexRouteImport.update({
   path: '/newsletter/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaktenchecksIndexRoute = FaktenchecksIndexRouteImport.update({
+  id: '/faktenchecks/',
+  path: '/faktenchecks/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -76,10 +93,20 @@ const NewsletterAbmeldenRoute = NewsletterAbmeldenRouteImport.update({
   path: '/newsletter/abmelden',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaktencheckIdRoute = FaktencheckIdRouteImport.update({
+  id: '/faktencheck/$id',
+  path: '/faktencheck/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArtikelSlugRoute = ArtikelSlugRouteImport.update({
   id: '/artikel/$slug',
   path: '/artikel/$slug',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminSubmissionsRoute = AdminSubmissionsRouteImport.update({
+  id: '/submissions',
+  path: '/submissions',
+  getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminQuellenRoute = AdminQuellenRouteImport.update({
   id: '/quellen',
@@ -101,6 +128,21 @@ const AdminFaktenRoute = AdminFaktenRouteImport.update({
   path: '/fakten',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminFactChecksRoute = AdminFactChecksRouteImport.update({
+  id: '/fact-checks',
+  path: '/fact-checks',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminContradictionsRoute = AdminContradictionsRouteImport.update({
+  id: '/contradictions',
+  path: '/contradictions',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminClaimsRoute = AdminClaimsRouteImport.update({
+  id: '/claims',
+  path: '/claims',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminReviewIdRoute = AdminReviewIdRouteImport.update({
   id: '/review/$id',
   path: '/review/$id',
@@ -111,34 +153,48 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/datenschutz': typeof DatenschutzRoute
+  '/faktencheck-anfrage': typeof FaktencheckAnfrageRoute
   '/impressum': typeof ImpressumRoute
   '/ueber-uns': typeof UeberUnsRoute
+  '/admin/claims': typeof AdminClaimsRoute
+  '/admin/contradictions': typeof AdminContradictionsRoute
+  '/admin/fact-checks': typeof AdminFactChecksRoute
   '/admin/fakten': typeof AdminFaktenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/quellen': typeof AdminQuellenRoute
+  '/admin/submissions': typeof AdminSubmissionsRoute
   '/artikel/$slug': typeof ArtikelSlugRoute
+  '/faktencheck/$id': typeof FaktencheckIdRoute
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/rubrik/$category': typeof RubrikCategoryRoute
   '/admin/': typeof AdminIndexRoute
+  '/faktenchecks/': typeof FaktenchecksIndexRoute
   '/newsletter/': typeof NewsletterIndexRoute
   '/admin/review/$id': typeof AdminReviewIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/datenschutz': typeof DatenschutzRoute
+  '/faktencheck-anfrage': typeof FaktencheckAnfrageRoute
   '/impressum': typeof ImpressumRoute
   '/ueber-uns': typeof UeberUnsRoute
+  '/admin/claims': typeof AdminClaimsRoute
+  '/admin/contradictions': typeof AdminContradictionsRoute
+  '/admin/fact-checks': typeof AdminFactChecksRoute
   '/admin/fakten': typeof AdminFaktenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/quellen': typeof AdminQuellenRoute
+  '/admin/submissions': typeof AdminSubmissionsRoute
   '/artikel/$slug': typeof ArtikelSlugRoute
+  '/faktencheck/$id': typeof FaktencheckIdRoute
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/rubrik/$category': typeof RubrikCategoryRoute
   '/admin': typeof AdminIndexRoute
+  '/faktenchecks': typeof FaktenchecksIndexRoute
   '/newsletter': typeof NewsletterIndexRoute
   '/admin/review/$id': typeof AdminReviewIdRoute
 }
@@ -147,17 +203,24 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/datenschutz': typeof DatenschutzRoute
+  '/faktencheck-anfrage': typeof FaktencheckAnfrageRoute
   '/impressum': typeof ImpressumRoute
   '/ueber-uns': typeof UeberUnsRoute
+  '/admin/claims': typeof AdminClaimsRoute
+  '/admin/contradictions': typeof AdminContradictionsRoute
+  '/admin/fact-checks': typeof AdminFactChecksRoute
   '/admin/fakten': typeof AdminFaktenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/quellen': typeof AdminQuellenRoute
+  '/admin/submissions': typeof AdminSubmissionsRoute
   '/artikel/$slug': typeof ArtikelSlugRoute
+  '/faktencheck/$id': typeof FaktencheckIdRoute
   '/newsletter/abmelden': typeof NewsletterAbmeldenRoute
   '/newsletter/bestaetigen': typeof NewsletterBestaetigenRoute
   '/rubrik/$category': typeof RubrikCategoryRoute
   '/admin/': typeof AdminIndexRoute
+  '/faktenchecks/': typeof FaktenchecksIndexRoute
   '/newsletter/': typeof NewsletterIndexRoute
   '/admin/review/$id': typeof AdminReviewIdRoute
 }
@@ -167,34 +230,48 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/datenschutz'
+    | '/faktencheck-anfrage'
     | '/impressum'
     | '/ueber-uns'
+    | '/admin/claims'
+    | '/admin/contradictions'
+    | '/admin/fact-checks'
     | '/admin/fakten'
     | '/admin/login'
     | '/admin/newsletter'
     | '/admin/quellen'
+    | '/admin/submissions'
     | '/artikel/$slug'
+    | '/faktencheck/$id'
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
     | '/rubrik/$category'
     | '/admin/'
+    | '/faktenchecks/'
     | '/newsletter/'
     | '/admin/review/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/datenschutz'
+    | '/faktencheck-anfrage'
     | '/impressum'
     | '/ueber-uns'
+    | '/admin/claims'
+    | '/admin/contradictions'
+    | '/admin/fact-checks'
     | '/admin/fakten'
     | '/admin/login'
     | '/admin/newsletter'
     | '/admin/quellen'
+    | '/admin/submissions'
     | '/artikel/$slug'
+    | '/faktencheck/$id'
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
     | '/rubrik/$category'
     | '/admin'
+    | '/faktenchecks'
     | '/newsletter'
     | '/admin/review/$id'
   id:
@@ -202,17 +279,24 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/datenschutz'
+    | '/faktencheck-anfrage'
     | '/impressum'
     | '/ueber-uns'
+    | '/admin/claims'
+    | '/admin/contradictions'
+    | '/admin/fact-checks'
     | '/admin/fakten'
     | '/admin/login'
     | '/admin/newsletter'
     | '/admin/quellen'
+    | '/admin/submissions'
     | '/artikel/$slug'
+    | '/faktencheck/$id'
     | '/newsletter/abmelden'
     | '/newsletter/bestaetigen'
     | '/rubrik/$category'
     | '/admin/'
+    | '/faktenchecks/'
     | '/newsletter/'
     | '/admin/review/$id'
   fileRoutesById: FileRoutesById
@@ -221,12 +305,15 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   DatenschutzRoute: typeof DatenschutzRoute
+  FaktencheckAnfrageRoute: typeof FaktencheckAnfrageRoute
   ImpressumRoute: typeof ImpressumRoute
   UeberUnsRoute: typeof UeberUnsRoute
   ArtikelSlugRoute: typeof ArtikelSlugRoute
+  FaktencheckIdRoute: typeof FaktencheckIdRoute
   NewsletterAbmeldenRoute: typeof NewsletterAbmeldenRoute
   NewsletterBestaetigenRoute: typeof NewsletterBestaetigenRoute
   RubrikCategoryRoute: typeof RubrikCategoryRoute
+  FaktenchecksIndexRoute: typeof FaktenchecksIndexRoute
   NewsletterIndexRoute: typeof NewsletterIndexRoute
 }
 
@@ -244,6 +331,13 @@ declare module '@tanstack/react-router' {
       path: '/impressum'
       fullPath: '/impressum'
       preLoaderRoute: typeof ImpressumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faktencheck-anfrage': {
+      id: '/faktencheck-anfrage'
+      path: '/faktencheck-anfrage'
+      fullPath: '/faktencheck-anfrage'
+      preLoaderRoute: typeof FaktencheckAnfrageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/datenschutz': {
@@ -274,6 +368,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsletterIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/faktenchecks/': {
+      id: '/faktenchecks/'
+      path: '/faktenchecks'
+      fullPath: '/faktenchecks/'
+      preLoaderRoute: typeof FaktenchecksIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -302,12 +403,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsletterAbmeldenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/faktencheck/$id': {
+      id: '/faktencheck/$id'
+      path: '/faktencheck/$id'
+      fullPath: '/faktencheck/$id'
+      preLoaderRoute: typeof FaktencheckIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/artikel/$slug': {
       id: '/artikel/$slug'
       path: '/artikel/$slug'
       fullPath: '/artikel/$slug'
       preLoaderRoute: typeof ArtikelSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/submissions': {
+      id: '/admin/submissions'
+      path: '/submissions'
+      fullPath: '/admin/submissions'
+      preLoaderRoute: typeof AdminSubmissionsRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/admin/quellen': {
       id: '/admin/quellen'
@@ -337,6 +452,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFaktenRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/fact-checks': {
+      id: '/admin/fact-checks'
+      path: '/fact-checks'
+      fullPath: '/admin/fact-checks'
+      preLoaderRoute: typeof AdminFactChecksRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/contradictions': {
+      id: '/admin/contradictions'
+      path: '/contradictions'
+      fullPath: '/admin/contradictions'
+      preLoaderRoute: typeof AdminContradictionsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/claims': {
+      id: '/admin/claims'
+      path: '/claims'
+      fullPath: '/admin/claims'
+      preLoaderRoute: typeof AdminClaimsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/review/$id': {
       id: '/admin/review/$id'
       path: '/review/$id'
@@ -348,19 +484,27 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteRouteChildren {
+  AdminClaimsRoute: typeof AdminClaimsRoute
+  AdminContradictionsRoute: typeof AdminContradictionsRoute
+  AdminFactChecksRoute: typeof AdminFactChecksRoute
   AdminFaktenRoute: typeof AdminFaktenRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminNewsletterRoute: typeof AdminNewsletterRoute
   AdminQuellenRoute: typeof AdminQuellenRoute
+  AdminSubmissionsRoute: typeof AdminSubmissionsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminReviewIdRoute: typeof AdminReviewIdRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminClaimsRoute: AdminClaimsRoute,
+  AdminContradictionsRoute: AdminContradictionsRoute,
+  AdminFactChecksRoute: AdminFactChecksRoute,
   AdminFaktenRoute: AdminFaktenRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminNewsletterRoute: AdminNewsletterRoute,
   AdminQuellenRoute: AdminQuellenRoute,
+  AdminSubmissionsRoute: AdminSubmissionsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminReviewIdRoute: AdminReviewIdRoute,
 }
@@ -373,12 +517,15 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   DatenschutzRoute: DatenschutzRoute,
+  FaktencheckAnfrageRoute: FaktencheckAnfrageRoute,
   ImpressumRoute: ImpressumRoute,
   UeberUnsRoute: UeberUnsRoute,
   ArtikelSlugRoute: ArtikelSlugRoute,
+  FaktencheckIdRoute: FaktencheckIdRoute,
   NewsletterAbmeldenRoute: NewsletterAbmeldenRoute,
   NewsletterBestaetigenRoute: NewsletterBestaetigenRoute,
   RubrikCategoryRoute: RubrikCategoryRoute,
+  FaktenchecksIndexRoute: FaktenchecksIndexRoute,
   NewsletterIndexRoute: NewsletterIndexRoute,
 }
 export const routeTree = rootRouteImport

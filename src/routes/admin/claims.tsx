@@ -57,7 +57,8 @@ const checkContradictionsAction = createServerFn({ method: 'POST' }).handler(
   }
 )
 
-export const Route = createFileRoute('/admin/claims')({\n  component: ClaimsPage,
+export const Route = createFileRoute('/admin/claims')({
+  component: ClaimsPage,
   loader: async () => getClaimsData(),
 })
 
